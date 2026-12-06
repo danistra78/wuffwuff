@@ -36,7 +36,8 @@ self.addEventListener('fetch', (e) => {
   // Bei Navigation die Query ignorieren, damit "/?x=1" offline die Übersicht zeigt
   const opts = req.mode === 'navigate' ? { ignoreSearch: true } : undefined;
   e.respondWith(caches.open(CACHE).then((c) => fetch(req).then(
-    (res) => { if (res.ok) c.put(req, res.clone()); return res; },
+    // nur eigene Dateien, ohne Query; ein Fehler beim Speichern stört die Antwort nicht
+    (res) => { if (res.ok && OWN.has(path)) c.put(path, res.clone()).catch(() => {}); return res; },
     () => c.match(req, opts),
   )));
 });

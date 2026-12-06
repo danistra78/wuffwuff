@@ -26,7 +26,7 @@ function load(store, clientList = [], net) {
         const c = store.get(name);
         return {
           match: async (req, opt) => c.get(opt && opt.ignoreSearch ? req.url.split('?')[0] : req.url),
-          put: async (req, res) => { c.set(req.url, res); spy.put.push(req.url); },
+          put: async (req, res) => { const u = typeof req === 'string' ? new URL(req, ORIGIN).href : req.url; c.set(u, res); spy.put.push(u); },
           addAll: async (files) => { spy.added = files; },
         };
       },
