@@ -1,5 +1,5 @@
 const APP = 'wuffwuff';
-const CACHE = 'wuffwuff-v31';
+const CACHE = 'wuffwuff-v32';
 const FILES = [
   './',
   './index.html',
@@ -9,20 +9,16 @@ const FILES = [
   './js/board.js',
   './js/generator.js',
   './js/geometry.js',
-  './js/hold.js',
   './js/info.js',
   './js/main.js',
-  './js/menu.js',
   './js/palette.js',
   './js/progress.js',
   './js/restore.js',
   './js/rules.js',
   './js/solver.js',
-  './js/sound.js',
   './js/state.js',
   './js/tutorial.js',
   './js/version.js',
-  './js/wav.js',
   './puzzles/10.json',
   './puzzles/11.json',
   './puzzles/12.json',
@@ -37,6 +33,11 @@ const FILES = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   '../shared/storage.js',
+  '../shared/hold.js',
+  '../shared/sound.js',
+  '../shared/wav.js',
+  '../shared/menu.js',
+  '../shared/counter.js',
 ];
 
 importScripts('../shared/sw-base.js');
