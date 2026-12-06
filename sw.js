@@ -4,6 +4,7 @@
 const CACHE = 'start-v1';
 const FILES = ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png'];
 const GAME = new URL('wuffwuff/', self.registration.scope).pathname;
+const GAME_BARE = GAME.slice(0, -1);
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
@@ -23,8 +24,11 @@ self.addEventListener('activate', (e) => e.waitUntil(
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).pathname.startsWith(GAME)) return;
+  const path = new URL(req.url).pathname;
+  if (req.method !== 'GET' || path === GAME_BARE || path.startsWith(GAME)) return;
+  // Bei Navigation die Query ignorieren, damit "/?x=1" offline die Übersicht zeigt
+  const opts = req.mode === 'navigate' ? { ignoreSearch: true } : undefined;
   e.respondWith(caches.open(CACHE)
-    .then((c) => c.match(req))
+    .then((c) => c.match(req, opts))
     .then((hit) => hit || fetch(req)));
 });
