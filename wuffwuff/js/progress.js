@@ -1,5 +1,6 @@
 // Schwierigkeitskurve und Speicherstand
 import { transform } from './generator.js';
+import { read, write } from '../../shared/storage.js';
 
 export const CURVE = [
   { n: 4, count: 3, tutorial: true },
@@ -98,21 +99,8 @@ export function repeatTutorial(save) {
 }
 
 // Lädt den Save; bei fehlendem, kaputtem oder fremdem Eintrag der Standard
-export function load(storage) {
-  let raw;
-  try {
-    raw = storage.getItem(KEY);
-  } catch {
-    return defaultSave();
-  }
-  if (raw == null) return defaultSave();
-
-  let data;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return defaultSave();
-  }
+export function load() {
+  const data = read(KEY);
   if (!data || typeof data !== 'object' || data.version !== VERSION) return defaultSave();
   if (!isValidFields(data)) return defaultSave();
   // kaputtes laufendes Rätsel oder kaputter Rücksprung: nur diese verwerfen, Fortschritt bleibt
@@ -159,13 +147,8 @@ function isValidResume(r) {
 }
 
 // Speichert den Save; Rückgabe false bei Fehler (Quota, Privatmodus)
-export function store(storage, save) {
-  try {
-    storage.setItem(KEY, JSON.stringify(save));
-    return true;
-  } catch {
-    return false;
-  }
+export function store(save) {
+  return write(KEY, save);
 }
 
 export function reset() {
