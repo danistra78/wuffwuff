@@ -1,11 +1,10 @@
 const APP = 'wuffwuff';
-const CACHE = 'wuffwuff-v33';
+const CACHE = 'wuffwuff-v34';
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
-  './fonts/fredoka.woff2',
   './js/board.js',
   './js/generator.js',
   './js/geometry.js',
@@ -32,6 +31,8 @@ const FILES = [
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  '../shared/base.css',
+  '../shared/fonts/fredoka.woff2',
   '../shared/storage.js',
   '../shared/hold.js',
   '../shared/sound.js',

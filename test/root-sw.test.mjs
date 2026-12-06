@@ -41,9 +41,9 @@ async function fire(fn, event) {
 }
 
 test('activate löscht doggy-v* und alte start-v*, behält wuffwuff-v*', async () => {
-  const store = new Map(['doggy-v28', 'start-v0', 'start-v1', 'wuffwuff-v30', 'game2-v3'].map((k) => [k, new Map()]));
+  const store = new Map(['doggy-v28', 'start-v0', 'start-v1', 'start-v2', 'wuffwuff-v30', 'game2-v3'].map((k) => [k, new Map()]));
   await fire(load(store).listeners.activate, {});
-  assert.deepEqual([...store.keys()], ['start-v1', 'wuffwuff-v30', 'game2-v3']);
+  assert.deepEqual([...store.keys()], ['start-v2', 'wuffwuff-v30', 'game2-v3']);
 });
 
 test('activate meldet sich nicht ab', async () => {
@@ -59,14 +59,14 @@ test('activate lädt offene Fenster neu', async () => {
   assert.deepEqual(seen, [ORIGIN, ORIGIN + 'index.html']);
 });
 
-test('fetch für «/» kommt offline aus start-v1', async () => {
-  const store = new Map([['start-v1', new Map([[ORIGIN, 'start']])]]);
+test('fetch für «/» kommt offline aus start-v2', async () => {
+  const store = new Map([['start-v2', new Map([[ORIGIN, 'start']])]]);
   const e = { request: { url: ORIGIN, method: 'GET' } };
   assert.equal(await fire(load(store).listeners.fetch, e), 'start');
 });
 
 test('fetch unter /wuffwuff/ wird nicht beantwortet', async () => {
-  const store = new Map([['start-v1', new Map([[ORIGIN + 'wuffwuff/', 'falsch']])]]);
+  const store = new Map([['start-v2', new Map([[ORIGIN + 'wuffwuff/', 'falsch']])]]);
   const e = { request: { url: ORIGIN + 'wuffwuff/', method: 'GET' } };
   await fire(load(store).listeners.fetch, e);
   assert.notEqual(e.responded, true);
@@ -79,14 +79,14 @@ test('install legt genau die fünf Dateien ab und ruft skipWaiting', async () =>
   assert.equal(spy.skipped, 1);
 });
 
-test('Navigation «/?x=1» kommt offline aus start-v1', async () => {
-  const store = new Map([['start-v1', new Map([[ORIGIN, 'start']])]]);
+test('Navigation «/?x=1» kommt offline aus start-v2', async () => {
+  const store = new Map([['start-v2', new Map([[ORIGIN, 'start']])]]);
   const e = { request: { url: ORIGIN + '?x=1', method: 'GET', mode: 'navigate' } };
   assert.equal(await fire(load(store).listeners.fetch, e), 'start');
 });
 
 test('fetch für /wuffwuff ohne Schrägstrich wird nicht beantwortet', async () => {
-  const store = new Map([['start-v1', new Map([[ORIGIN + 'wuffwuff', 'falsch']])]]);
+  const store = new Map([['start-v2', new Map([[ORIGIN + 'wuffwuff', 'falsch']])]]);
   const e = { request: { url: ORIGIN + 'wuffwuff', method: 'GET', mode: 'navigate' } };
   await fire(load(store).listeners.fetch, e);
   assert.notEqual(e.responded, true);

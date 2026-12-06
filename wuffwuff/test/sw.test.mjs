@@ -34,7 +34,7 @@ test('alle Rätsel, index.html, Manifest und Icons sind gelistet', () => {
   for (const f of readdirSync(join(root, 'puzzles')).filter((n) => n.endsWith('.json'))) {
     assert.ok(listed.has(`puzzles/${f}`), `fehlt in sw.js: puzzles/${f}`);
   }
-  for (const f of ['.', 'index.html', 'manifest.webmanifest', 'css/app.css', 'fonts/fredoka.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png']) {
+  for (const f of ['.', 'index.html', 'manifest.webmanifest', 'css/app.css', '../shared/base.css', '../shared/fonts/fredoka.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png']) {
     assert.ok(listed.has(f), `fehlt in sw.js: ${f}`);
   }
 });

@@ -1,7 +1,7 @@
 // Wurzel-Service-Worker (Scope "/"): hält nur die Übersicht offline bereit.
 // Bis Version 28 lag WuffWuff in der Wurzel; dessen alte Caches (doggy-v…) und ältere start-v… werden hier gelöscht.
 // Alles unter wuffwuff/ gehört dem Spiel-SW und wird hier nicht beantwortet.
-const CACHE = 'start-v1';
+const CACHE = 'start-v2';
 const FILES = ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png'];
 const GAME = new URL('wuffwuff/', self.registration.scope).pathname;
 const GAME_BARE = GAME.slice(0, -1);
