@@ -14,12 +14,11 @@ const $ = (id) => document.getElementById(id);
 const LONG_PRESS_MS = 1000;
 const HINT_DELAY_MS = 1100;
 
-// Zugriff auf localStorage kann schon selbst werfen (Cookies blockiert); load/store fangen null ab
-const storage = (() => { try { return localStorage; } catch { return null; } })();
 const pools = {};
-let save = load(storage);
+let save = load();
 // Noch kein Rätsel gespeichert = erster Start auf diesem Gerät (buildGame speichert sofort eins)
-const firstStart = storage && !save.current;
+// Schreiben klappt nur, wenn localStorage nutzbar ist: sonst kein Zählen
+const firstStart = !save.current && store(save);
 
 // Anonymer Zähler, nur der Ereignisname (siehe zaehler.php); offline oder ohne PHP scheitert er still
 function count(event) {
@@ -55,7 +54,7 @@ async function loadPools() {
 
 function persist() {
   save = { ...save, current: game.toJSON() };
-  store(storage, save);
+  store(save);
 }
 
 // Punkte: Fortschritt im Abschnitt; 12x12 (endlos) zeigt je 5 Rätsel
@@ -117,7 +116,7 @@ function onSolved() {
   const done = save.section;
   save = advance(save);
   if (save.section !== done) count(`abschnitt-${done}`);
-  store(storage, save);
+  store(save);
   $('board').classList.add('locked');
   board.celebrate();
   bark('happy');
@@ -218,7 +217,7 @@ function openParentMenu() {
         board.render();
         if (!$('start').hidden) showStart(); // Vorschau ist eine Kopie mit dem alten Wert
       }
-      store(storage, save);
+      store(save);
       if (key === 'sound' && value) bark('happy'); // Probeton beim Einschalten
     },
     repeatTutorial() { apply(repeatTutorial(save)); rebuild(); },
