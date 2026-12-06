@@ -13,10 +13,11 @@ const games = fs.readdirSync(ROOT, { withFileTypes: true })
   .filter((d) => d.isDirectory() && !SKIP.has(d.name) && fs.existsSync(path.join(ROOT, d.name, 'sw.js')))
   .map((d) => d.name);
 
-function tempCopy() {
+function tempCopy(t) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-version-'));
   fs.cpSync(path.join(ROOT, 'wuffwuff'), path.join(tmp, 'wuffwuff'), { recursive: true });
   fs.cpSync(path.join(ROOT, 'shared'), path.join(tmp, 'shared'), { recursive: true });
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   return tmp;
 }
 
@@ -30,22 +31,22 @@ for (const g of games) {
   });
 }
 
-test('Änderung in shared/ ändert den Hash', () => {
-  const tmp = tempCopy();
+test('Änderung in shared/ ändert den Hash', (t) => {
+  const tmp = tempCopy(t);
   const before = contentHash(path.join(tmp, 'wuffwuff'));
   fs.appendFileSync(path.join(tmp, 'shared/storage.js'), '\n// x\n');
   assert.notEqual(contentHash(path.join(tmp, 'wuffwuff')), before);
 });
 
-test('Änderung an js/version.js ändert den Hash nicht', () => {
-  const tmp = tempCopy();
+test('Änderung an js/version.js ändert den Hash nicht', (t) => {
+  const tmp = tempCopy(t);
   const before = contentHash(path.join(tmp, 'wuffwuff'));
   fs.appendFileSync(path.join(tmp, 'wuffwuff/js/version.js'), '\n// x\n');
   assert.equal(contentHash(path.join(tmp, 'wuffwuff')), before);
 });
 
-test('CLI erhöht APP_VERSION, INHALT und CACHE konsistent', () => {
-  const tmp = tempCopy();
+test('CLI erhöht APP_VERSION, INHALT und CACHE konsistent', (t) => {
+  const tmp = tempCopy(t);
   fs.mkdirSync(path.join(tmp, 'tools'));
   fs.copyFileSync(path.join(ROOT, 'tools/version.mjs'), path.join(tmp, 'tools/version.mjs'));
   const app = path.join(tmp, 'wuffwuff');

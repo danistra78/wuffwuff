@@ -39,7 +39,10 @@ function bump(appDir, name) {
     : ver.replace(/(export const APP_VERSION = \d+;\n?)/, `$1export const INHALT = '${hash}';\n`);
   fs.writeFileSync(verFile, ver);
   const swFile = path.join(appDir, 'sw.js');
-  fs.writeFileSync(swFile, fs.readFileSync(swFile, 'utf8').replace(/const CACHE = '([^']*)-v\d+'/, `const CACHE = '$1-v${next}'`));
+  const cacheRe = /const CACHE = '([^']*)-v\d+'/;
+  const sw = fs.readFileSync(swFile, 'utf8');
+  if (!cacheRe.test(sw)) throw new Error(`${name}: CACHE in sw.js nicht gefunden`);
+  fs.writeFileSync(swFile, sw.replace(cacheRe, `const CACHE = '$1-v${next}'`));
   return `${name}: Version ${next}, Inhalt ${hash}`;
 }
 
