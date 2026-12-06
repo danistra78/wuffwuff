@@ -2,68 +2,18 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f2efff">
-<meta name="description" content="Logikrätsel mit Hunden für Kinder ab etwa 6 Jahren, spielbar ohne Lesen, auch offline.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://wuffwuff.online/">
-<meta property="og:title" content="WuffWuff 汪汪">
-<meta property="og:description" content="Logikrätsel mit Hunden für Kinder ab etwa 6 Jahren, spielbar ohne Lesen, auch offline.">
-<meta property="og:image" content="https://wuffwuff.online/icons/icon-512.png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WuffWuff 汪汪</title>
-<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="wuffwuff/icons/icon.svg" type="image/svg+xml">
+<style>
+  body { margin: 0; min-height: 100dvh; display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: center; background: #f2efff; }
+  a { display: block; border-radius: 22%; box-shadow: 0 6px 18px #0003; }
+  a:focus-visible { outline: 4px solid #5b4bd6; outline-offset: 6px; }
+  img { display: block; width: min(40vw, 220px); border-radius: 22%; }
+</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Knopf-Symbole: Linien in currentColor, Flächen in den Pastelltönen der Titel-Leiste -->
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.9l9.8-6.4a1 1 0 0 0 0-1.8L9.5 4.7A1 1 0 0 0 8 5.6z" fill="currentColor"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M5.5 10.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.5" fill="#ffd36e"/><path d="M10 20v-5h4v5" fill="#ff9db5"/><path d="M3 11.5 12 4l9 7.5"/></symbol>
-  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M19.5 3.5v4h-4"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.0 10.3 L21.5 10.8 L21.5 13.2 L19.0 13.7 L18.2 15.7 L19.6 17.9 L17.9 19.6 L15.7 18.2 L13.7 19.0 L13.2 21.5 L10.8 21.5 L10.3 19.0 L8.3 18.2 L6.1 19.6 L4.4 17.9 L5.8 15.7 L5.0 13.7 L2.5 13.2 L2.5 10.8 L5.0 10.3 L5.8 8.3 L4.4 6.1 L6.1 4.4 L8.3 5.8 L10.3 5.0 L10.8 2.5 L13.2 2.5 L13.7 5.0 L15.7 5.8 L17.9 4.4 L19.6 6.1 L18.2 8.3Z" fill="#ffd36e"/><circle cx="12" cy="12" r="3" fill="#fff"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#cfe0ff"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
-  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 13.5 4.5 9 9 4.5"/><path d="M4.5 9H15a5 5 0 0 1 0 10h-4"/></symbol>
-  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 13.5 19.5 9 15 4.5"/><path d="M19.5 9H9a5 5 0 0 0 0 10h4"/></symbol>
-  <symbol id="i-clear" viewBox="0 0 24 24"><g transform="rotate(30 12 12)"><path d="M12 1.5v9"/><path d="M7.5 10.5h9l1.5 10h-12z" fill="#ffd36e"/><path d="M10 14.5v4.5M14 14.5v4.5"/></g></symbol>
-  <symbol id="i-hint" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="#ffd36e"/><path d="M9.5 19h5M10.5 21.5h3"/></symbol>
-  <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7"/></symbol>
-  <symbol id="i-no" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
-</svg>
-<main id="start" class="screen" hidden>
-  <h1 class="title">WuffWuff</h1>
-  <div class="mascot" aria-hidden="true">🐕</div>
-  <button id="play" class="btn big" aria-label="Spielen"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
-  <svg id="preview" class="preview"></svg>
-  <div class="startbar">
-    <button id="start-home" class="btn hold" aria-label="Elternmenü (1 Sekunde halten)"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
-    <button id="restart" class="btn" aria-label="Ganz von vorne"><svg class="ico" aria-hidden="true"><use href="#i-restart"/></svg></button>
-    <button id="info" class="btn" aria-label="Anleitung und Hinweise"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></button>
-  </div>
-</main>
-<main id="game" class="screen" hidden>
-  <div class="topbar">
-    <button id="home" class="btn hold" aria-label="Start"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg></button>
-    <div id="dots" class="dots" aria-hidden="true"></div>
-    <div class="actions">
-      <button id="undo" class="btn" aria-label="Rückgängig"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg></button>
-      <button id="redo" class="btn" aria-label="Wiederholen"><svg class="ico" aria-hidden="true"><use href="#i-redo"/></svg></button>
-      <button id="clear" class="btn" aria-label="Brett leeren"><svg class="ico" aria-hidden="true"><use href="#i-clear"/></svg></button>
-      <button id="hint" class="btn" aria-label="Hinweis"><svg class="ico" aria-hidden="true"><use href="#i-hint"/></svg></button>
-    </div>
-  </div>
-  <div class="board-wrap">
-    <svg id="board"></svg>
-    <button id="next" class="btn big next" aria-label="Weiter" hidden><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
-  </div>
-</main>
-<script type="module" src="js/main.js"></script>
+<!-- Übersicht ohne Text: ein Bild-Knopf pro Spiel; jedes Spiel ist eine eigene App in seinem Ordner -->
+<a href="wuffwuff/"><img src="wuffwuff/icons/icon-512.png" alt="WuffWuff"></a>
 </body>
 </html>

@@ -40,5 +40,5 @@ test('alle Rätsel, index.html, Manifest und Icons sind gelistet', () => {
 });
 
 test('APP_VERSION passt zum Cache-Namen', () => {
-  assert.match(sw, new RegExp(`const CACHE = 'doggy-v${APP_VERSION}';`));
+  assert.match(sw, new RegExp(`const CACHE = 'wuffwuff-v${APP_VERSION}';`));
 });
