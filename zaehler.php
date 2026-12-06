@@ -6,7 +6,7 @@
 // Protokoll ausserhalb der Webseite: ~/zaehler/zaehler.log, auswerten mit zaehlen.sh im games-Stack.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 $e = (string) file_get_contents('php://input', false, null, 0, 32);
-if (!preg_match('/^(?:(wuffwuff)-)?(neu|start|abschnitt-[0-9]{1,2})$/', $e, $m)) { http_response_code(400); exit; }
+if (!preg_match('/^(?:(wuffwuff)-)?(neu|start|abschnitt-[0-9]{1,2})$/D', $e, $m)) { http_response_code(400); exit; }
 $app = $m[1] !== '' ? $m[1] : 'wuffwuff';
 $event = $m[2];
 $dir = dirname(__DIR__, 2) . '/zaehler';

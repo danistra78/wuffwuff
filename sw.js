@@ -1,13 +1,15 @@
 // Wurzel-Service-Worker (Scope "/"): hält nur die Übersicht offline bereit.
 // Bis Version 28 lag WuffWuff in der Wurzel; dessen alte Caches (doggy-v…) und ältere start-v… werden hier gelöscht.
-// Alles unter wuffwuff/ gehört dem Spiel-SW und wird hier nicht beantwortet.
-const CACHE = 'start-v2';
+// Alles unter wuffwuff/ gehört dem Spiel-SW; hier nur das eigene Übersichtssymbol.
+// Netz zuerst, damit installierte Symbole Änderungen bekommen; offline der Cache.
+const CACHE = 'start-v3';
 const FILES = ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png'];
 const GAME = new URL('wuffwuff/', self.registration.scope).pathname;
 const GAME_BARE = GAME.slice(0, -1);
+const OWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).pathname));
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -19,16 +21,22 @@ self.addEventListener('activate', (e) => e.waitUntil(
     .then(() => self.clients.claim())
     // Fenster, die noch die alte Startseite zeigen, neu laden
     .then(() => self.clients.matchAll({ type: 'window' }))
-    .then((list) => Promise.all(list.map((c) => c.navigate(c.url)))),
+    // Fenster im Spiel nicht neu laden; ein Fehler bei einem Fenster stoppt die anderen nicht
+    .then((list) => Promise.allSettled(list
+      .filter((c) => { const p = new URL(c.url).pathname; return p !== GAME_BARE && !p.startsWith(GAME); })
+      .map((c) => c.navigate?.(c.url)))),
 ));
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const path = new URL(req.url).pathname;
-  if (req.method !== 'GET' || path === GAME_BARE || path.startsWith(GAME)) return;
+  if (req.method !== 'GET') return;
+  const inGame = path === GAME_BARE || path.startsWith(GAME);
+  if (inGame ? !OWN.has(path) : !(OWN.has(path) || req.mode === 'navigate')) return;
   // Bei Navigation die Query ignorieren, damit "/?x=1" offline die Übersicht zeigt
   const opts = req.mode === 'navigate' ? { ignoreSearch: true } : undefined;
-  e.respondWith(caches.open(CACHE)
-    .then((c) => c.match(req, opts))
-    .then((hit) => hit || fetch(req)));
+  e.respondWith(caches.open(CACHE).then((c) => fetch(req).then(
+    (res) => { if (res.ok) c.put(req, res.clone()); return res; },
+    () => c.match(req, opts),
+  )));
 });

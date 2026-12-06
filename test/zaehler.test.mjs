@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../zaehler.php', import.meta.url), 'utf8');
-const m = src.match(/preg_match\('\/(.+?)\/', \$e[,)]/);
+const m = src.match(/preg_match\('\/(.+?)\/D?', \$e[,)]/);
 const re = m && new RegExp(m[1]);
 
 test('zaehler.php: Muster gefunden und als JS-RegExp kompilierbar', () => {
