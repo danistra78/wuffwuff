@@ -1,4 +1,5 @@
-const CACHE = 'wuffwuff-v29';
+const APP = 'wuffwuff';
+const CACHE = 'wuffwuff-v30';
 const FILES = [
   './',
   './index.html',
@@ -37,22 +38,4 @@ const FILES = [
   './icons/icon-512.png',
 ];
 
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('wuffwuff-') && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  );
-});
-
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  // Navigation mit ?… (z.B. Start-URL mit Parametern): offline trotzdem die App-Seite
-  const ignoreSearch = e.request.mode === 'navigate';
-  e.respondWith(caches.match(e.request, { ignoreSearch }).then((hit) => hit || fetch(e.request)));
-});
+importScripts('../shared/sw-base.js');

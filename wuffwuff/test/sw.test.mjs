@@ -21,7 +21,7 @@ function imports(rel, seen = new Set()) {
 test('Dateiliste ist relativ und jede Datei existiert', () => {
   assert.ok(files.length > 0);
   for (const f of files) {
-    assert.ok(f.startsWith('./'), `nicht relativ: ${f}`);
+    assert.ok(f.startsWith('./') || f.startsWith('../shared/'), `nicht relativ: ${f}`);
     assert.ok(existsSync(join(root, f)), `fehlt: ${f}`);
   }
 });
