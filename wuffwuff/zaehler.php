@@ -5,7 +5,7 @@
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 $e = (string) file_get_contents('php://input', false, null, 0, 32);
 if (!preg_match('/^(neu|start|abschnitt-[0-9])$/', $e)) { http_response_code(400); exit; }
-$dir = dirname(__DIR__, 2) . '/zaehler';
+$dir = dirname(__DIR__, 3) . '/zaehler';
 $log = "$dir/wuffwuff.log";
 if (!is_dir($dir)) mkdir($dir, 0700);
 // Deckel gegen Vollschreiben durch Fremdaufrufe
