@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeWav } from '../js/wav.js';
+import { encodeWav } from '../wav.js';
 
 test('encodeWav: Kopf und Samples (16 Bit, mono, geklemmt)', () => {
   const buf = encodeWav(Float32Array.from([0, 1, -1, 2, -2, 0.5]), 22050);

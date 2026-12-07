@@ -78,7 +78,8 @@ export function startTutorial(board, game, step, opts = {}) {
 
   const text = (ch, i, { size = 56, dx = 0, dy = 0, opacity = 1, cls = '' } = {}) => {
     const { x, y } = cellCenter(i);
-    const g = el('g', { class: cls, style: `transform-origin:${x}px ${y}px` }, stage);
+    const g = el('g', { class: cls }, stage);
+    g.style.transformOrigin = `${x}px ${y}px`;
     const t = el('text', { x: x + dx, y: y + dy, dy: '0.35em', 'font-size': size, 'text-anchor': 'middle', opacity }, g);
     t.textContent = ch;
     return g;

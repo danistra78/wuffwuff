@@ -2,16 +2,17 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f2efff">
 <meta name="description" content="Logikrätsel mit Hunden für Kinder ab etwa 6 Jahren, spielbar ohne Lesen, auch offline.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://wuffwuff.online/">
+<meta property="og:url" content="https://wuffwuff.online/wuffwuff/">
 <meta property="og:title" content="WuffWuff 汪汪">
 <meta property="og:description" content="Logikrätsel mit Hunden für Kinder ab etwa 6 Jahren, spielbar ohne Lesen, auch offline.">
-<meta property="og:image" content="https://wuffwuff.online/icons/icon-512.png">
+<meta property="og:image" content="https://wuffwuff.online/wuffwuff/icons/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
@@ -20,10 +21,11 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>WuffWuff 汪汪</title>
+<link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg class="sprite" width="0" height="0" aria-hidden="true">
   <!-- Knopf-Symbole: Linien in currentColor, Flächen in den Pastelltönen der Titel-Leiste -->
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.9l9.8-6.4a1 1 0 0 0 0-1.8L9.5 4.7A1 1 0 0 0 8 5.6z" fill="currentColor"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M5.5 10.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.5" fill="#ffd36e"/><path d="M10 20v-5h4v5" fill="#ff9db5"/><path d="M3 11.5 12 4l9 7.5"/></symbol>

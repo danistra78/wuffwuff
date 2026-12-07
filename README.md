@@ -9,7 +9,7 @@
 Logikrätsel mit Hunden für Kinder ab etwa 6 Jahren, gemacht fürs iPad. Spielbar ohne Lesen,
 mit Mustern zusätzlich zu den Farben, damit es auch bei Rot-Grün-Schwäche geht.
 
-👉 **Spielen:** https://wuffwuff.online/
+👉 **Spielen:** https://wuffwuff.online/ (das Spiel liegt unter `/wuffwuff/`; bereits installierte Symbole werden dorthin weitergeleitet)
 
 ## So wird gespielt
 
@@ -36,12 +36,12 @@ Seite in Safari öffnen, Teilen → «Zum Home-Bildschirm». Danach startet das 
 ## Hinweise
 
 - Privates, kostenloses Hobbyprojekt: keine Werbung, keine Käufe, kein Konto.
-- Anonyme Zählung: Die App meldet per `zaehler.php` die Ereignisse «neu» (erster Start auf dem Gerät), «start» und
-  «abschnitt-N» (Abschnitt geschafft). Gespeichert werden nur Datum und Ereignis, keine IP-Adresse, kein Cookie.
+- Anonyme Zählung: Die App meldet per `zaehler.php` die Ereignisse `<app>-neu` (erster Start auf dem Gerät), `<app>-start` und
+  `<app>-abschnitt-N` (Abschnitt geschafft), z.B. `wuffwuff-start`. Gespeichert werden nur Datum und Ereignis, keine IP-Adresse, kein Cookie.
 - Der Spielstand liegt nur im Browser des Geräts (localStorage);
   wer die Browserdaten löscht, setzt ihn zurück.
-- wuffwuff.online liegt bei 1aHosting, die Kopie auf github.io bei GitHub Pages. Beim Abrufen der Seite und ihrer Updates verarbeitet
-  der Hosting-Dienst technisch nötige Zugriffsdaten (z.B. die IP-Adresse), siehe auch [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- wuffwuff.online liegt bei 1aHosting. Beim Abrufen der Seite und ihrer Updates verarbeitet
+  der Hosting-Dienst technisch nötige Zugriffsdaten (z.B. die IP-Adresse).
 - Ohne Gewähr: keine Garantie für Fehlerfreiheit oder Verfügbarkeit, Nutzung auf eigene Verantwortung.
 - Das Spielprinzip folgt dem bekannten Rätseltyp «Star Battle»; keine Verbindung zu dessen Urhebern oder Verlagen.
   Die Emoji stammen aus der Systemschrift des jeweiligen Geräts.
@@ -56,7 +56,7 @@ Seite in Safari öffnen, Teilen → «Zum Home-Bildschirm». Danach startet das 
 A logic puzzle with dogs for children aged about 6 and up, made for the iPad. Playable without reading,
 with patterns in addition to colours so it also works with red-green colour vision deficiency.
 
-👉 **Play:** https://wuffwuff.online/
+👉 **Play:** https://wuffwuff.online/ (the game lives under `/wuffwuff/`; already installed icons are redirected there)
 
 ### How to play
 
@@ -84,12 +84,12 @@ Open the page in Safari, Share → “Add to Home Screen”. The game then start
 ### Disclaimer
 
 - Private, free hobby project: no ads, no purchases, no account.
-- Anonymous counting: via `zaehler.php` the app reports the events “neu” (first start on the device), “start” and
-  “abschnitt-N” (section completed). Only the date and the event are stored: no IP address, no cookie.
+- Anonymous counting: via `zaehler.php` the app reports the events `<app>-neu` (first start on the device), `<app>-start` and
+  `<app>-abschnitt-N` (section completed), e.g. `wuffwuff-start`. Only the date and the event are stored: no IP address, no cookie.
 - Progress is stored only in the device’s browser (localStorage);
   clearing the browser data resets it.
-- wuffwuff.online is hosted by 1aHosting, the copy on github.io by GitHub Pages; the hosting service processes technically necessary access data
-  (such as the IP address); see also the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- wuffwuff.online is hosted by 1aHosting; the hosting service processes technically necessary access data
+  (such as the IP address) when the page and its updates are fetched.
 - Provided “as is”, without any warranty of correctness or availability; use at your own risk.
 - The game follows the well-known puzzle type “Star Battle”; it is not affiliated with its creators or publishers.
   Emoji come from each device’s system font.
@@ -108,7 +108,10 @@ python3 -m http.server   # dann/then http://localhost:8000/
 npm test
 ```
 
-**Wichtig beim Ändern / When changing shipped files:** in `sw.js` die Konstante `CACHE` und in `js/version.js`
-`APP_VERSION` gemeinsam hochzählen (`doggy-v18` ↔ `18`), sonst behalten installierte Geräte die alten Dateien.
-Neue Dateien zusätzlich in `FILES` eintragen; `npm test` prüft beides.
-Bump `CACHE` in `sw.js` together with `APP_VERSION` in `js/version.js` and list new files in `FILES`.
+**Aufbau / Structure:** ein Ordner pro Spiel (`wuffwuff/`), gemeinsame Werkzeugkiste in `shared/`, Übersicht im Wurzelordner.
+Jedes Spiel ist für sich installierbar und hat seinen eigenen Speicherschlüssel.
+One folder per game (`wuffwuff/`), a shared toolbox in `shared/`, an overview at the root. Each game is installable on its own and has its own storage key.
+
+**Wichtig beim Ändern / When changing shipped files:** nach jeder Änderung an einer Datei, die ein Spiel cacht, `npm run version`
+ausführen (erhöht `APP_VERSION` und `CACHE` zusammen); neue Dateien zusätzlich in `FILES` der `sw.js` eintragen. `npm test` prüft beides.
+After changing any file a game caches, run `npm run version` (bumps `APP_VERSION` and `CACHE` together); list new files in `FILES` in `sw.js`. `npm test` checks both.

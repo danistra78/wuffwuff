@@ -80,7 +80,8 @@ export function createBoard(svgEl, game, opts = {}) {
   const groups = [], texts = [], badges = [];
   for (let i = 0; i < n * n; i++) {
     const cx = (i % n) * CELL + CELL / 2, cy = Math.floor(i / n) * CELL + CELL / 2;
-    const g = el('g', { class: 'cell', style: `transform-origin:${cx}px ${cy}px` }, symbols);
+    const g = el('g', { class: 'cell' }, symbols);
+    g.style.transformOrigin = `${cx}px ${cy}px`;
     el('circle', { class: 'ring', cx, cy, r: CELL * 0.4, fill: 'none', stroke: LINE, 'stroke-width': 5, opacity: 0 }, g);
     const t = el('text', { x: cx, y: cy, dy: '0.35em', 'font-size': CELL * 0.56 }, g);
     const b = el('text', { x: cx + CELL * 0.27, y: cy - CELL * 0.2, dy: '0.35em', 'font-size': CELL * 0.3, display: 'none' }, g);

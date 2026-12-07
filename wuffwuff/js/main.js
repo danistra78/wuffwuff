@@ -4,27 +4,26 @@ import { createBoard } from './board.js';
 import { hint } from './solver.js';
 import { CURVE, advance, stepBack, repeatTutorial, load, store, reset } from './progress.js';
 import { restoreGame } from './restore.js';
-import { initSound, bark, testSound } from './sound.js';
-import { openMenu } from './menu.js';
+import { initSound, bark, testSound } from '../../shared/sound.js';
+import { openMenu } from '../../shared/menu.js';
 import { startTutorial } from './tutorial.js';
-import { onHold } from './hold.js';
+import { onHold } from '../../shared/hold.js';
 import { openInfo, icon } from './info.js';
+import { count as beacon } from '../../shared/counter.js';
+import { APP_VERSION } from './version.js';
 
 const $ = (id) => document.getElementById(id);
 const LONG_PRESS_MS = 1000;
 const HINT_DELAY_MS = 1100;
 
-// Zugriff auf localStorage kann schon selbst werfen (Cookies blockiert); load/store fangen null ab
-const storage = (() => { try { return localStorage; } catch { return null; } })();
 const pools = {};
-let save = load(storage);
+let save = load();
 // Noch kein Rätsel gespeichert = erster Start auf diesem Gerät (buildGame speichert sofort eins)
-const firstStart = storage && !save.current;
+// Schreiben klappt nur, wenn localStorage nutzbar ist: sonst kein Zählen
+const firstStart = !save.current && store(save);
 
-// Anonymer Zähler, nur der Ereignisname (siehe zaehler.php); offline oder ohne PHP scheitert er still
-function count(event) {
-  try { navigator.sendBeacon?.('zaehler.php', event); } catch { /* egal */ }
-}
+// Anonymer Zähler (siehe zaehler.php)
+const count = (event) => beacon('wuffwuff', event);
 let game = null, board = null, prevBad = new Set(), solved = false, hintTimer = 0;
 let previewBoard = null;
 let stopTutorial = null, playing = false, introSeen = null; // introSeen: Rätsel-ID, dessen Regel-Animation lief
@@ -55,7 +54,7 @@ async function loadPools() {
 
 function persist() {
   save = { ...save, current: game.toJSON() };
-  store(storage, save);
+  store(save);
 }
 
 // Punkte: Fortschritt im Abschnitt; 12x12 (endlos) zeigt je 5 Rätsel
@@ -117,7 +116,7 @@ function onSolved() {
   const done = save.section;
   save = advance(save);
   if (save.section !== done) count(`abschnitt-${done}`);
-  store(storage, save);
+  store(save);
   $('board').classList.add('locked');
   board.celebrate();
   bark('happy');
@@ -210,21 +209,27 @@ function confirmRestart(onYes) {
 function openParentMenu() {
   const apply = (next) => { save = { ...next, settings: save.settings }; };
   const rebuild = () => { buildGame(); showStart(); };
-  openMenu(() => save, {
-    toggle(key, value) {
-      save = { ...save, settings: { ...save.settings, [key]: value } };
-      if (key === 'autoMark') {
-        game.autoMark = value;
-        board.render();
-        if (!$('start').hidden) showStart(); // Vorschau ist eine Kopie mit dem alten Wert
-      }
-      store(storage, save);
-      if (key === 'sound' && value) bark('happy'); // Probeton beim Einschalten
-    },
-    repeatTutorial() { apply(repeatTutorial(save)); rebuild(); },
-    stepBack() { if (save.section === 0) return; apply(stepBack(save)); rebuild(); },
-    resetAll: resetProgress,
-    testSound,
+  const toggle = (key, value) => {
+    save = { ...save, settings: { ...save.settings, [key]: value } };
+    if (key === 'autoMark') {
+      game.autoMark = value;
+      board.render();
+      if (!$('start').hidden) showStart(); // Vorschau ist eine Kopie mit dem alten Wert
+    }
+    store(save);
+    if (key === 'sound' && value) bark('happy'); // Probeton beim Einschalten
+  };
+  openMenu({
+    version: APP_VERSION,
+    rows: [
+      { type: 'toggle', label: 'Ton', checked: !!save.settings.sound, onChange: (v) => toggle('sound', v) },
+      { type: 'button', label: 'Ton testen 🔊', onClick: testSound },
+      { type: 'toggle', label: 'Automatische Pfoten', checked: !!save.settings.autoMark, onChange: (v) => toggle('autoMark', v) },
+      { type: 'button', label: 'Übung wiederholen', close: true, onClick() { apply(repeatTutorial(save)); rebuild(); } },
+      { type: 'button', label: 'Eine Grösse zurück', close: true, onClick() { if (save.section === 0) return; apply(stepBack(save)); rebuild(); } },
+      { type: 'reset', onConfirm: resetProgress },
+      { type: 'text', label: `Gelöste Rätsel: ${save.totalSolved}` },
+    ],
   });
 }
 

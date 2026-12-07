@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CURVE, pickPuzzle, advance, stepBack, repeatTutorial, load, store, reset } from '../js/progress.js';
@@ -19,14 +19,25 @@ const pools = {
 
 const KEY = 'doggyBattle.v1';
 
-// Storage-Attrappe mit getItem/setItem auf einem Map
-function memStorage() {
+// Fake-localStorage auf einem Map; ersetzt globalThis.localStorage, nach jedem Test zurückgesetzt
+const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+afterEach(() => {
+  if (original) Object.defineProperty(globalThis, 'localStorage', original);
+  else delete globalThis.localStorage;
+});
+function setStorage(ls) {
+  Object.defineProperty(globalThis, 'localStorage', { value: ls, configurable: true, writable: true });
+}
+function memStorage(over = {}) {
   const m = new Map();
-  return {
+  const s = {
     getItem: k => (m.has(k) ? m.get(k) : null),
     setItem: (k, v) => { m.set(k, String(v)); },
     raw: m,
+    ...over,
   };
+  setStorage(s);
+  return s;
 }
 
 // Schwierigkeit als Vergleichsschlüssel (lexikografisch)
@@ -151,32 +162,33 @@ test('advance: 12×12 verlässt den Abschnitt nie', () => {
 });
 
 test('load: fehlender Eintrag → Standard-Save', () => {
-  const d = load(memStorage());
+  memStorage();
+  const d = load();
   assert.deepEqual(d, baseSave());
 });
 
 test('load: kaputtes JSON → Standard-Save', () => {
   const s = memStorage();
   s.setItem(KEY, '{kaputt');
-  assert.deepEqual(load(s), baseSave());
+  assert.deepEqual(load(), baseSave());
 });
 
 test('load: falsche version → Standard-Save', () => {
   const s = memStorage();
   s.setItem(KEY, JSON.stringify(baseSave({ version: 2, section: 4, totalSolved: 99 })));
-  assert.deepEqual(load(s), baseSave());
+  assert.deepEqual(load(), baseSave());
 });
 
 test('load: getItem wirft → kein Throw, Standard-Save', () => {
-  const s = { getItem: () => { throw new Error('denied'); }, setItem() {} };
-  assert.doesNotThrow(() => load(s));
-  assert.deepEqual(load(s), baseSave());
+  memStorage({ getItem: () => { throw new Error('denied'); } });
+  assert.doesNotThrow(() => load());
+  assert.deepEqual(load(), baseSave());
 });
 
 test('load: fehlende settings-Schlüssel werden mit Standard gefüllt', () => {
   const s = memStorage();
   s.setItem(KEY, JSON.stringify(baseSave({ settings: { sound: false } })));
-  assert.deepEqual(load(s).settings, { sound: false, autoMark: false });
+  assert.deepEqual(load().settings, { sound: false, autoMark: false });
 });
 
 test('store/load: current bleibt erhalten, auch wenn pools später andere Rätsel enthalten', () => {
@@ -189,24 +201,24 @@ test('store/load: current bleibt erhalten, auch wenn pools später andere Rätse
     current: { puzzle, cells: [0, 5, 10, 15, 20] },
   });
   const s = memStorage();
-  assert.equal(store(s, save), true);
+  assert.equal(store(save), true);
 
   // Pool nachträglich verändern
   mutablePools[5][3] = mutablePools[5][4];
   mutablePools[5][4] = puzzle;
 
-  assert.deepEqual(load(s), save);
+  assert.deepEqual(load(), save);
 });
 
 test('store: setItem wirft → kein Throw, Rückgabe false', () => {
-  const s = { getItem: () => null, setItem: () => { throw new Error('QuotaExceeded'); } };
-  assert.doesNotThrow(() => store(s, baseSave()));
-  assert.equal(store(s, baseSave()), false);
+  memStorage({ setItem: () => { throw new Error('QuotaExceeded'); } });
+  assert.doesNotThrow(() => store(baseSave()));
+  assert.equal(store(baseSave()), false);
 });
 
 test('store: schreibt unter doggyBattle.v1, Rückgabe true', () => {
   const s = memStorage();
-  assert.equal(store(s, baseSave({ totalSolved: 3 })), true);
+  assert.equal(store(baseSave({ totalSolved: 3 })), true);
   assert.equal(JSON.parse(s.raw.get(KEY)).totalSolved, 3);
 });
 
@@ -251,7 +263,7 @@ for (const [name, bad] of Object.entries(badSaves)) {
   test(`load: ungültig (${name}) → Standard-Save`, () => {
     const s = memStorage();
     s.setItem(KEY, JSON.stringify({ ...baseSave({ section: 2, index: 3, totalSolved: 4 }), ...bad }));
-    assert.deepEqual(load(s), baseSave());
+    assert.deepEqual(load(), baseSave());
   });
 }
 
@@ -267,7 +279,7 @@ for (const [name, current] of Object.entries(badCurrents)) {
     const s = memStorage();
     const kept = baseSave({ section: 2, index: 3, totalSolved: 4, settings: { sound: false, autoMark: true } });
     s.setItem(KEY, JSON.stringify({ ...kept, current }));
-    assert.deepEqual(load(s), kept);
+    assert.deepEqual(load(), kept);
   });
 }
 
@@ -296,23 +308,27 @@ test('load: Rücksprung bleibt erhalten, kaputter wird verworfen', () => {
   const s = memStorage();
   const resume = { section: 3, index: 2, current: null };
   s.setItem(KEY, JSON.stringify(baseSave({ resume })));
-  assert.deepEqual(load(s).resume, resume);
+  assert.deepEqual(load().resume, resume);
   for (const bad of [{ section: 99, index: 0 }, { section: 0, index: 0 }, { section: 2, index: -1 }, 'x']) {
     s.setItem(KEY, JSON.stringify(baseSave({ resume: bad })));
-    assert.ok(!('resume' in load(s)), JSON.stringify(bad));
+    assert.ok(!('resume' in load()), JSON.stringify(bad));
   }
 });
 
 test('load/store ohne Speicher (localStorage gesperrt): Standard und false', () => {
-  assert.deepEqual(load(null), baseSave());
-  assert.equal(store(null, baseSave()), false);
+  setStorage(undefined);
+  assert.deepEqual(load(), baseSave());
+  assert.equal(store(baseSave()), false);
+  Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('denied'); }, configurable: true });
+  assert.deepEqual(load(), baseSave());
+  assert.equal(store(baseSave()), false);
 });
 
 test('load: gültiger Save mit current-Objekt bleibt erhalten', () => {
   const s = memStorage();
   const save = baseSave({ section: 2, index: 3, totalSolved: 4, current: { puzzle: {}, cells: [1, 2] } });
   s.setItem(KEY, JSON.stringify(save));
-  assert.deepEqual(load(s), save);
+  assert.deepEqual(load(), save);
 });
 
 test('pickPuzzle: Index über count wird auf count-1 geklemmt, kein Throw', () => {
@@ -326,7 +342,7 @@ test('load: alter Save ohne settingsRev bekommt Auto-Pfoten aus, Rest bleibt', (
   const old = baseSave({ section: 3, index: 2, totalSolved: 9, settings: { sound: false, autoMark: true } });
   delete old.settingsRev;
   s.setItem(KEY, JSON.stringify(old));
-  const got = load(s);
+  const got = load();
   assert.deepEqual(got.settings, { sound: false, autoMark: false });
   assert.equal(got.settingsRev, 2);
   assert.equal(got.section, 3);
@@ -336,7 +352,7 @@ test('load: alter Save ohne settingsRev bekommt Auto-Pfoten aus, Rest bleibt', (
 test('load: mit settingsRev 2 bleibt eine bewusste Wahl Auto-Pfoten an erhalten', () => {
   const s = memStorage();
   s.setItem(KEY, JSON.stringify(baseSave({ settings: { sound: true, autoMark: true } })));
-  assert.equal(load(s).settings.autoMark, true);
+  assert.equal(load().settings.autoMark, true);
 });
 
 test('load: alter Save (ohne curveRev) im Endlos-10×10 ab 10 gelösten steht beim letzten 10×10, current bleibt', () => {
@@ -345,7 +361,7 @@ test('load: alter Save (ohne curveRev) im Endlos-10×10 ab 10 gelösten steht be
   const old = baseSave({ section: 6, index: 57, totalSolved: 120, current });
   delete old.curveRev;
   st.setItem(KEY, JSON.stringify(old));
-  const got = load(st);
+  const got = load();
   assert.equal(got.section, 6);
   assert.equal(got.index, 9);
   assert.equal(got.totalSolved, 120);
@@ -360,7 +376,7 @@ test('load: alter Save unter 10 im 10×10 oder in anderem Abschnitt bleibt unver
     const old = baseSave(over);
     delete old.curveRev;
     st.setItem(KEY, JSON.stringify(old));
-    const got = load(st);
+    const got = load();
     assert.equal(got.section, over.section);
     assert.equal(got.index, over.index);
   }
@@ -369,5 +385,5 @@ test('load: alter Save unter 10 im 10×10 oder in anderem Abschnitt bleibt unver
 test('load: Save mit curveRev 2 wird nicht migriert', () => {
   const st = memStorage();
   st.setItem(KEY, JSON.stringify(baseSave({ section: 6, index: 12 })));
-  assert.equal(load(st).index, 12);
+  assert.equal(load().index, 12);
 });
