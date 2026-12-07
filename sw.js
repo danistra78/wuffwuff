@@ -19,12 +19,18 @@ self.addEventListener('activate', (e) => e.waitUntil(
       .filter((k) => k.startsWith('doggy-v') || (k.startsWith('start-v') && k !== CACHE))
       .map((k) => caches.delete(k))))
     .then(() => self.clients.claim())
-    // Fenster, die noch die alte Startseite zeigen, neu laden
-    .then(() => self.clients.matchAll({ type: 'window' }))
-    // Fenster im Spiel nicht neu laden; ein Fehler bei einem Fenster stoppt die anderen nicht
-    .then((list) => Promise.allSettled(list
-      .filter((c) => { const p = new URL(c.url).pathname; return p !== GAME_BARE && !p.startsWith(GAME); })
-      .map((c) => c.navigate?.(c.url)))),
+    // Fenster, die noch die alte Startseite zeigen, neu laden. Nicht in waitUntil warten:
+    // navigate() endet erst nach der Navigation, deren fetch-Event diesen SW erst nach
+    // der Aktivierung erreicht (Deadlock). Fenster im Spiel nicht neu laden; ein Fehler
+    // bei einem Fenster stoppt die anderen nicht.
+    .then(() => {
+      self.clients.matchAll({ type: 'window' }).then((list) => {
+        for (const c of list) {
+          const p = new URL(c.url).pathname;
+          if (p !== GAME_BARE && !p.startsWith(GAME)) c.navigate?.(c.url)?.catch?.(() => {});
+        }
+      });
+    }),
 ));
 
 self.addEventListener('fetch', (e) => {
