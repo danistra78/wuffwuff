@@ -4,7 +4,8 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "test": "node --test \"test/*.test.mjs\"",
-    "generate": "node tools/generate.mjs"
+    "test": "node --test",
+    "version": "node tools/version.mjs",
+    "generate": "node wuffwuff/tools/generate.mjs"
   }
 }

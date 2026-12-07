@@ -1,0 +1,58 @@
+/* Gemeinsame Grundlage aller Spiele: Farben, Schrift, Knöpfe, Elternmenü, Halten-Anzeige */
+:root { --bg: #f2efff; --ink: #3b3366; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  touch-action: manipulation;
+  margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+  background: linear-gradient(160deg, #f6f3ff, #e9e4ff) fixed;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+html, body { height: 100vh; height: 100dvh; }
+[hidden] { display: none !important; }
+@font-face {
+  font-family: Fredoka; src: url(fonts/fredoka.woff2) format("woff2");
+  font-weight: 300 700; font-display: swap;
+}
+body { font-family: Fredoka, system-ui, -apple-system, "Segoe UI", sans-serif; }
+button { font-family: inherit; }
+.screen {
+  touch-action: none; /* kein Pinch-Zoom; Buttons lösen weiter click aus */
+  height: 100vh; height: 100dvh; display: flex; flex-direction: column; position: relative;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.btn {
+  width: 64px; height: 64px; min-width: 56px; min-height: 56px; border-radius: 50%;
+  border: 0; background: #fff; color: var(--ink); font-size: 30px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+  touch-action: manipulation; box-shadow: 0 6px 16px rgba(59, 51, 102, 0.15);
+}
+.btn:active { transform: scale(0.94); }
+
+/* Knopf-Symbole (Sprite im HTML) */
+.ico { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; pointer-events: none; }
+
+/* Halten: Knopf füllt sich, solange der Finger drauf bleibt */
+.btn.hold { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.btn.hold.holding { animation: hold-fill var(--hold-ms, 1000ms) linear forwards; }
+@keyframes hold-fill {
+  from { box-shadow: inset 0 0 0 0 #cfc8ff, 0 6px 16px rgba(59, 51, 102, 0.15); }
+  to { box-shadow: inset 0 0 0 32px #cfc8ff, 0 6px 16px rgba(59, 51, 102, 0.15); }
+}
+
+/* Elternmenü */
+dialog.menu {
+  border: 0; border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 12px 40px rgba(59, 51, 102, 0.25);
+  padding: 8px; width: min(90vw, 460px); font-size: 20px;
+}
+dialog.menu::backdrop { background: rgba(59, 51, 102, 0.45); }
+.menu-body { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.menu-row input { width: 32px; height: 32px; accent-color: #7c6cff; }
+.menu-btn {
+  min-height: 56px; border-radius: 28px; border: 2px solid #ddd8ff; background: #fff; color: var(--ink);
+  font-size: 20px; padding: 0 20px; cursor: pointer; touch-action: manipulation;
+}
+.menu-btn.danger { background: #ffd9e0; border-color: #ffd9e0; }
+.menu-confirm { display: flex; flex-direction: column; gap: 12px; }
+.menu-confirm p, .menu-count { margin: 0; text-align: center; }

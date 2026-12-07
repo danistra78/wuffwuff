@@ -1,6 +1,6 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { onHold } from '../js/hold.js';
+import { onHold } from '../hold.js';
 
 // Minimales Element: EventTarget plus classList/style/setPointerCapture
 function fakeEl() {

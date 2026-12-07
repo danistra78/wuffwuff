@@ -21,7 +21,7 @@ function imports(rel, seen = new Set()) {
 test('Dateiliste ist relativ und jede Datei existiert', () => {
   assert.ok(files.length > 0);
   for (const f of files) {
-    assert.ok(f.startsWith('./'), `nicht relativ: ${f}`);
+    assert.ok(f.startsWith('./') || f.startsWith('../shared/'), `nicht relativ: ${f}`);
     assert.ok(existsSync(join(root, f)), `fehlt: ${f}`);
   }
 });
@@ -34,11 +34,11 @@ test('alle Rätsel, index.html, Manifest und Icons sind gelistet', () => {
   for (const f of readdirSync(join(root, 'puzzles')).filter((n) => n.endsWith('.json'))) {
     assert.ok(listed.has(`puzzles/${f}`), `fehlt in sw.js: puzzles/${f}`);
   }
-  for (const f of ['.', 'index.html', 'manifest.webmanifest', 'css/app.css', 'fonts/fredoka.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png']) {
+  for (const f of ['.', 'index.html', 'manifest.webmanifest', 'css/app.css', '../shared/base.css', '../shared/fonts/fredoka.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png']) {
     assert.ok(listed.has(f), `fehlt in sw.js: ${f}`);
   }
 });
 
 test('APP_VERSION passt zum Cache-Namen', () => {
-  assert.match(sw, new RegExp(`const CACHE = 'doggy-v${APP_VERSION}';`));
+  assert.match(sw, new RegExp(`const CACHE = 'wuffwuff-v${APP_VERSION}';`));
 });
