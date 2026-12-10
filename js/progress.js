@@ -1,5 +1,7 @@
 // Schwierigkeitskurve und Speicherstand
 import { transform } from './generator.js';
+// Bittet einmal um dauerhaften Speicher (iOS: v.a. installierte Web-App), still und ohne Folgen bei Ablehnung
+globalThis.navigator?.storage?.persist?.().catch(() => {});
 
 export const CURVE = [
   { n: 4, count: 3, tutorial: true },
