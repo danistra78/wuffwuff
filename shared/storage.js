@@ -1,5 +1,8 @@
 // Robuster Zugriff auf localStorage; schon der Zugriff auf die Eigenschaft kann werfen (Safari, Speicher gesperrt)
 
+// Bittet einmal um dauerhaften Speicher (iOS: v.a. installierte Web-App), still und ohne Folgen bei Ablehnung
+globalThis.navigator?.storage?.persist?.().catch(() => {});
+
 // Gespeichertes Objekt oder null (fehlt, kaputtes JSON, kein Speicher)
 export function read(key) {
   try {

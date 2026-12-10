@@ -65,3 +65,7 @@ test('write: berührt keine anderen Schlüssel', () => {
   assert.deepEqual([...m.keys()].sort(), ['other', 'x']);
   assert.equal(m.get('other'), 'keep');
 });
+
+test('Import wirft nicht, wenn navigator.storage fehlt', async () => {
+  await assert.doesNotReject(import('../storage.js?ohne-storage'));
+});
