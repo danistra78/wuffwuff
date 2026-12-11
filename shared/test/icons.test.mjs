@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const root = new URL('../../', import.meta.url).pathname;
-const IDS = ['play', 'home', 'restart', 'gear', 'info', 'undo', 'redo', 'clear', 'hint', 'yes', 'no'].map((n) => `i-${n}`);
+const IDS = ['play', 'home', 'restart', 'gear', 'info', 'undo', 'redo', 'clear', 'hint', 'yes', 'no', 'throw'].map((n) => `i-${n}`);
 const sprite = readFileSync(join(root, 'shared/icons.svg'), 'utf8');
 
 function walk(dir, out = []) {
@@ -17,7 +17,7 @@ function walk(dir, out = []) {
 }
 const files = walk(root);
 
-test('icons.svg enthält genau die 11 Symbole', () => {
+test('icons.svg enthält genau die 12 Symbole', () => {
   const ids = [...sprite.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), [...IDS].sort());
   assert.match(sprite, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg">/);

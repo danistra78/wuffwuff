@@ -93,7 +93,7 @@ test('install legt genau die Übersichtsdateien ab und ruft skipWaiting', async 
   const { listeners, spy } = load(new Map());
   await fire(listeners.install, {});
   assert.deepEqual([...spy.added].map((r) => r.url), ['./', './index.html', './start.css', './start.js', './shared/fonts/fredoka.woff2',
-    './img/wuffwuff.webp', './img/napf.webp', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png']);
+    './img/wuffwuff.webp', './img/napf.webp', './img/ball.webp', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png', './ball/icons/icon-512.png']);
   assert.ok([...spy.added].every((r) => r.init && r.init.cache === 'reload'));
   assert.equal(spy.skipped, 1);
 });
@@ -182,6 +182,33 @@ test('Navigation unter /napf/ und /napf ohne Schrägstrich wird nicht beantworte
 
 test('Overview-Icon unter /napf/ kommt offline aus dem Wurzel-Cache', async () => {
   const url = ORIGIN + 'napf/icons/icon-512.png';
+  const store = new Map([['start-v4', new Map([[url, 'icon']])]]);
+  assert.equal(await fire(load(store).listeners.fetch, { request: { url, method: 'GET' } }), 'icon');
+});
+
+test('activate navigiert keine Fenster unter /ball/', async () => {
+  const seen = [];
+  const clients = [
+    { url: ORIGIN + 'ball/', navigate: async (u) => seen.push(u) },
+    { url: ORIGIN + 'ball/index.html', navigate: async (u) => seen.push(u) },
+    { url: ORIGIN + 'index.html', navigate: async (u) => seen.push(u) },
+  ];
+  await fire(load(moved(), clients).listeners.activate, {});
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(seen, [ORIGIN + 'index.html']);
+});
+
+test('Navigation unter /ball/ und /ball ohne Schrägstrich wird nicht beantwortet', async () => {
+  for (const u of ['ball/', 'ball', 'ball/index.html']) {
+    const store = new Map([['start-v4', new Map([[ORIGIN + u, 'falsch']])]]);
+    const e = { request: { url: ORIGIN + u, method: 'GET', mode: 'navigate' } };
+    await fire(load(store).listeners.fetch, e);
+    assert.notEqual(e.responded, true, u);
+  }
+});
+
+test('Overview-Icon unter /ball/ kommt offline aus dem Wurzel-Cache', async () => {
+  const url = ORIGIN + 'ball/icons/icon-512.png';
   const store = new Map([['start-v4', new Map([[url, 'icon']])]]);
   assert.equal(await fire(load(store).listeners.fetch, { request: { url, method: 'GET' } }), 'icon');
 });

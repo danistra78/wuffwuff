@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f2efff">
+<meta name="description" content="Spiegelrätsel: Spiegel kippen, damit jeder Doggy seinen Ball fängt, für Kinder ohne Lesen und für Erwachsene, auch offline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wuffwuff.online/ball/">
+<meta property="og:title" content="Ball">
+<meta property="og:description" content="Spiegelrätsel: Spiegel kippen, damit jeder Doggy seinen Ball fängt, für Kinder ohne Lesen und für Erwachsene, auch offline.">
+<meta property="og:image" content="https://wuffwuff.online/ball/icons/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ball</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="start" class="screen" hidden>
+  <h1 class="title">Ball</h1>
+  <div class="mascot" aria-hidden="true">🐶🎾</div>
+  <button id="play" class="btn big" aria-label="Spielen"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-play"/></svg></button>
+  <svg id="preview" class="preview"></svg>
+  <div class="startbar">
+    <button id="start-home" class="btn hold" aria-label="Elternmenü (1 Sekunde halten)"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-gear"/></svg></button>
+    <button id="restart" class="btn" aria-label="Ganz von vorne"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-restart"/></svg></button>
+    <button id="info" class="btn" aria-label="Anleitung und Hinweise"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-info"/></svg></button>
+  </div>
+</main>
+<main id="game" class="screen" hidden>
+  <div class="topbar">
+    <button id="home" class="btn hold" aria-label="Start"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-home"/></svg></button>
+    <div id="dots" class="dots" aria-hidden="true"></div>
+    <div class="actions">
+      <button id="undo" class="btn" aria-label="Rückgängig"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-undo"/></svg></button>
+      <button id="redo" class="btn" aria-label="Wiederholen"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-redo"/></svg></button>
+      <button id="clear" class="btn" aria-label="Spiegel wie am Anfang"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-clear"/></svg></button>
+      <button id="hint" class="btn" aria-label="Hinweis"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-hint"/></svg></button>
+    </div>
+  </div>
+  <div class="board-wrap">
+    <svg id="board"></svg>
+    <div class="throwbar">
+      <button id="throw" class="btn big" aria-label="Werfen"><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-throw"/></svg></button>
+      <button id="next" class="btn big next" aria-label="Weiter" hidden><svg class="ico" aria-hidden="true"><use href="../shared/icons.svg#i-play"/></svg></button>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
