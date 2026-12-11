@@ -2,3 +2,5 @@ body { margin: 0; min-height: 100dvh; display: flex; flex-wrap: wrap; gap: 32px;
 a { display: block; border-radius: 22%; box-shadow: 0 6px 18px #0003; }
 a:focus-visible { outline: 4px solid #5b4bd6; outline-offset: 6px; }
 img { display: block; width: min(40vw, 220px); border-radius: 22%; }
+footer { position: fixed; bottom: 0; left: 0; right: 0; padding: 0 16px max(12px, env(safe-area-inset-bottom)); text-align: center; font: 13px/1.4 system-ui, sans-serif; color: #6b6590; }
+footer p { margin: 4px 0; }
