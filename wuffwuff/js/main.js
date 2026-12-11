@@ -2,7 +2,7 @@
 import { Game } from './state.js';
 import { createBoard } from './board.js';
 import { hint } from './solver.js';
-import { CURVE, advance, stepBack, repeatTutorial, load, store, reset } from './progress.js';
+import { CURVE, MAX_SIZES, advance, stepBack, repeatTutorial, setMax, load, store, reset } from './progress.js';
 import { restoreGame } from './restore.js';
 import { initSound, bark, testSound } from '../../shared/sound.js';
 import { openMenu } from '../../shared/menu.js';
@@ -11,6 +11,7 @@ import { onHold } from '../../shared/hold.js';
 import { openInfo, icon } from './info.js';
 import { count as beacon } from '../../shared/counter.js';
 import { APP_VERSION } from './version.js';
+import { keyAction, moveCursor } from './keys.js';
 
 const $ = (id) => document.getElementById(id);
 const LONG_PRESS_MS = 1000;
@@ -27,6 +28,7 @@ const count = (event) => beacon('wuffwuff', event);
 let game = null, board = null, prevBad = new Set(), solved = false, hintTimer = 0;
 let previewBoard = null;
 let stopTutorial = null, playing = false, introSeen = null; // introSeen: Rätsel-ID, dessen Regel-Animation lief
+let cursor = -1, keySwipe = false; // Tastatur: ausgewähltes Feld (-1 = noch keine Taste), Shift-Wisch offen
 
 // Übungsführung beenden (Brett wird ersetzt, Startbildschirm, Lösung)
 function endTutorial() {
@@ -57,11 +59,12 @@ function persist() {
   store(save);
 }
 
-// Punkte: Fortschritt im Abschnitt; 12x12 (endlos) zeigt je 5 Rätsel
+// Punkte: Fortschritt im Abschnitt; endlos (12x12 oder Höchstgrösse erreicht) zeigt je 5 Rätsel
 function renderDots() {
   const { count } = CURVE[save.section];
-  const total = count === Infinity ? 5 : count;
-  const filled = count === Infinity ? save.index % 5 : save.index;
+  const endless = count === Infinity || save.index >= count;
+  const total = endless ? 5 : count;
+  const filled = endless ? save.index % 5 : save.index;
   const dots = $('dots');
   dots.replaceChildren();
   // höchstens 5 Punkte pro Reihe, also bei 8 oder 10 zwei gleichmässige Reihen
@@ -88,6 +91,8 @@ function buildGame() {
   solved = false;
   prevBad = game.conflicts();
   board = createBoard($('board'), game);
+  keySwipe = false;
+  if (cursor >= 0) { cursor = Math.min(cursor, game.puzzle.n ** 2 - 1); board.setCursor(cursor); }
   $('next').hidden = true;
   $('board').classList.remove('locked');
   game.onChange(onChange);
@@ -227,6 +232,14 @@ function openParentMenu() {
       { type: 'toggle', label: 'Automatische Pfoten', checked: !!save.settings.autoMark, onChange: (v) => toggle('autoMark', v) },
       { type: 'button', label: 'Übung wiederholen', close: true, onClick() { apply(repeatTutorial(save)); rebuild(); } },
       { type: 'button', label: 'Eine Grösse zurück', close: true, onClick() { if (save.section === 0) return; apply(stepBack(save)); rebuild(); } },
+      { type: 'select', label: 'Grösste Grösse', value: String(save.settings.maxN ?? ''),
+        options: [['', 'Alle'], ...MAX_SIZES.slice(0, -1).map((n) => [String(n), `${n}×${n}`])],
+        onChange(v) {
+          const before = save.section;
+          save = setMax(save, v ? Number(v) : undefined);
+          store(save);
+          if (save.section !== before) rebuild();
+        } },
       { type: 'reset', onConfirm: resetProgress },
       { type: 'text', label: `Gelöste Rätsel: ${save.totalSolved}` },
     ],
@@ -271,6 +284,50 @@ async function init() {
     showFailure(e);
   }
 }
+
+// Tastatur (Desktop): ruft dieselben Funktionen wie Touch und die Knöpfe auf.
+// Offener <dialog> oder Eingabefeld: Tasten gehören ihnen. Knopf mit Fokus: Enter/Leertaste bleiben beim Knopf.
+function endKeySwipe() {
+  if (keySwipe) game.endSwipe();
+  keySwipe = false;
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  const a = keyAction(e);
+  if (!a) return;
+  const onButton = !!e.target.closest?.('button');
+  if (a.act === 'primary' && onButton) return;
+  const moving = a.act === 'move' || a.act === 'swipe';
+  if (e.repeat && !moving) { e.preventDefault(); return; }
+  if (!$('start').hidden) {
+    if (a.act !== 'primary') return;
+    e.preventDefault();
+    $('play').click();
+    return;
+  }
+  if ($('game').hidden) return;
+  e.preventDefault();
+  if (!moving) endKeySwipe();
+  if (a.act === 'home') return showStart();
+  if (solved) { if (a.act === 'primary' && !$('next').hidden) $('next').click(); return; }
+  if (stopTutorial?.skip()) return;
+  if (a.act === 'undo' || a.act === 'redo' || a.act === 'hint') return $(a.act).click();
+  if (moving && onButton) e.target.blur(); // Pfeil holt die Bedienung aufs Brett
+  const n = game.puzzle.n;
+  if (cursor < 0) cursor = 0; // erste Taste zeigt nur den Rahmen
+  else if (a.act === 'primary') game.tap(cursor);
+  else {
+    if (a.act === 'swipe' && !keySwipe) { game.endSwipe(); game.beginSwipe(); game.swipeOver(cursor); keySwipe = true; }
+    if (a.act === 'move') endKeySwipe();
+    cursor = moveCursor(cursor, a.dx, a.dy, n);
+    if (keySwipe) game.swipeOver(cursor);
+  }
+  board.setCursor(cursor);
+}
+document.addEventListener('keydown', onKey);
+document.addEventListener('keyup', (e) => { if (e.key === 'Shift' && game) endKeySwipe(); });
+window.addEventListener('blur', () => { if (game) endKeySwipe(); });
 
 // Kein Pinch-Zoom (Safari-Gesten); das Elternmenü-<dialog> bleibt bedienbar (Tippen, keine Gesten nötig)
 for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {

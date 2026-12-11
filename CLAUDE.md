@@ -4,7 +4,7 @@
 - Wurzel: `index.html`, `start.js`, `start.css`, `sw.js` (Übersicht), `zaehler.php`, `tools/`, `test/`.
 - `shared/`: gemeinsame Werkzeugkiste für alle Spiele.
 - `<app>/` (z.B. `wuffwuff/`): ein Ordner pro Spiel, für sich installierbar, eigener Speicherschlüssel.
-- Befehle: `npm test` (alle Tests), `npm run version` (Versions-Hash und Cache hochzählen).
+- Befehle: `npm test` (alle Tests), `npm run version` (Versions-Hash und Cache hochzählen), `npm run rauchtest [URL]` (Browser-Rauchtest, braucht Playwright, nicht Teil von `npm test`).
 - Nach jeder Änderung an einer Datei, die ein Spiel cacht (auch in `shared/`): `npm run version`, dann `npm test`.
 
 ## Ponytail-Leiter
