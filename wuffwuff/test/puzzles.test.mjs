@@ -8,7 +8,7 @@ import { regionsConnected, solutionCells, cmpList } from './fixtures.mjs';
 
 const dir = new URL('../puzzles/', import.meta.url);
 const files = { 'tutorial.json': [4, 3], '5.json': [5, 100], '6.json': [6, 100], '7.json': [7, 100],
-  '8.json': [8, 100], '9.json': [9, 100], '10.json': [10, 300],
+  '8.json': [8, 200], '9.json': [9, 200], '10.json': [10, 400],
   '11.json': [11, 100], '12.json': [12, 100] };
 
 test('puzzles/: genau die erwarteten Dateien', () => {
