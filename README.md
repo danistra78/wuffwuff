@@ -18,6 +18,7 @@ mit Mustern zusätzlich zu den Farben, damit es auch bei Rot-Grün-Schwäche geh
 - Antippen: leer → 🐾 (hier ist sicher kein Doggy) → 🐶 → leer. Über mehrere leere Felder wischen setzt dort überall 🐾.
 - ↩️ nimmt den letzten Zug zurück, ↪️ holt ihn wieder. 🧹 leert das ganze Brett (↩️ holt alles zurück). 💡 zeigt einen Fehler an oder lässt den nächsten logischen Schritt kurz blinken und setzt ihn dann selbst.
 - Verstösst ein Doggy gegen eine Regel, wackelt er und knurrt.
+- Am Computer geht es auch mit der Tastatur: Pfeile oder WASD wählen ein Feld (mit Shift wischen), Leertaste/Enter tippt an, Z/Y = ↩️/↪️, H = 💡, Escape = 🏠.
 - Nach jedem gelösten Rätsel startet ▶️ das nächste. Das Gitter wächst nach und nach von 4×4 bis 12×12; ab 12×12 geht es endlos weiter.
 
 ## Für Eltern
@@ -65,6 +66,7 @@ with patterns in addition to colours so it also works with red-green colour visi
 - Tap a square: empty → 🐾 (definitely no doggy here) → 🐶 → empty. Swipe across several empty squares to put 🐾 on all of them.
 - ↩️ undoes the last move, ↪️ redoes it. 🧹 clears the whole board (↩️ brings it all back). 💡 points out a mistake, or briefly highlights the next logical step and then makes it for you.
 - A doggy that breaks a rule wiggles and growls.
+- On a computer you can also use the keyboard: arrows or WASD pick a cell (hold Shift to swipe), Space/Enter taps, Z/Y = ↩️/↪️, H = 💡, Escape = 🏠.
 - After each solved puzzle, ▶️ starts the next one. The grid grows step by step from 4×4 to 12×12; from 12×12 on it continues endlessly.
 
 ### For parents
