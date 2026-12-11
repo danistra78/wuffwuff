@@ -78,10 +78,11 @@ test('fetch unter /wuffwuff/ wird nicht beantwortet', async () => {
   assert.notEqual(e.responded, true);
 });
 
-test('install legt genau die sechs Dateien ab und ruft skipWaiting', async () => {
+test('install legt genau die Übersichtsdateien ab und ruft skipWaiting', async () => {
   const { listeners, spy } = load(new Map());
   await fire(listeners.install, {});
-  assert.deepEqual([...spy.added].map((r) => r.url), ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png']);
+  assert.deepEqual([...spy.added].map((r) => r.url), ['./', './index.html', './start.css', './start.js', './shared/fonts/fredoka.woff2',
+    './img/wuffwuff.webp', './img/napf.webp', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png']);
   assert.ok([...spy.added].every((r) => r.init && r.init.cache === 'reload'));
   assert.equal(spy.skipped, 1);
 });

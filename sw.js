@@ -3,7 +3,8 @@
 // Alles unter wuffwuff/ und napf/ gehört dem Spiel-SW; hier nur die eigenen Übersichtssymbole.
 // Netz zuerst, damit installierte Symbole Änderungen bekommen; offline der Cache.
 const CACHE = 'start-v4';
-const FILES = ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png'];
+const FILES = ['./', './index.html', './start.css', './start.js', './shared/fonts/fredoka.woff2', './img/wuffwuff.webp', './img/napf.webp',
+  './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png'];
 const GAMES = ['wuffwuff/', 'napf/'].map((g) => new URL(g, self.registration.scope).pathname);
 const inGame = (p) => GAMES.some((g) => p === g.slice(0, -1) || p.startsWith(g));
 const OWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).pathname));
