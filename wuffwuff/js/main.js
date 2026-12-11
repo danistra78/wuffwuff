@@ -8,7 +8,8 @@ import { initSound, bark, testSound } from '../../shared/sound.js';
 import { openMenu } from '../../shared/menu.js';
 import { startTutorial } from './tutorial.js';
 import { onHold } from '../../shared/hold.js';
-import { openInfo, icon } from './info.js';
+import { TEXTS } from './info.js';
+import { openInfo, icon } from '../../shared/info.js';
 import { count as beacon } from '../../shared/counter.js';
 import { APP_VERSION } from './version.js';
 import { keyAction, moveCursor } from './keys.js';
@@ -270,7 +271,7 @@ async function init() {
     count('start');
     setupHome();
     setupRestart();
-    $('info').addEventListener('click', () => openInfo());
+    $('info').addEventListener('click', () => openInfo({ texts: TEXTS }));
     $('play').addEventListener('click', startPlaying);
     $('next').addEventListener('click', () => {
       try { buildGame(); } catch (e) { showFailure(e); }
