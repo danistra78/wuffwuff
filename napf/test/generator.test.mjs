@@ -67,8 +67,11 @@ test('transform: t = 0 ändert nichts, Paar-Reihenfolge wird um t rotiert', () =
   assert.deepEqual(transform(P5, 0), P5);
   const q = transform(P5, 1);
   assert.equal(q.pairs.length, 3);
-  // Paar 0 von q ist das gedrehte Paar 1 von P5
-  assert.equal(q.solution[0].length, P5.solution[1].length);
+  // Paar 0 von q ist das um 90° gedrehte Paar 1 von P5: Zelle (r, c) -> (c, n-1-r)
+  const rot = (c) => (c % P5.n) * P5.n + (P5.n - 1 - Math.floor(c / P5.n));
+  assert.deepEqual(q.pairs[0], P5.pairs[1].map(rot));
+  assert.deepEqual(q.solution[0], P5.solution[1].map(rot));
+  assert.deepEqual(q.pairs[2], P5.pairs[0].map(rot));
 });
 
 test('canonical unterscheidet verschiedene Rätsel', () => {

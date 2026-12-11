@@ -46,3 +46,45 @@ for (const [file, [n, pairs, min]] of Object.entries(files)) {
     assert.equal(ids.size, list.length, 'ids eindeutig');
   });
 }
+
+// Gerade Verbindung zweier Felder in einer Zeile oder Spalte (sonst null)
+function straight(n, a, b) {
+  const [lo, hi] = [Math.min(a, b), Math.max(a, b)];
+  if (Math.floor(a / n) === Math.floor(b / n)) return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  if (a % n === b % n) return Array.from({ length: (hi - lo) / n + 1 }, (_, i) => lo + i * n);
+  return null;
+}
+// Kürzeste Verbindung mit genau einer Kurve (zwei Möglichkeiten)
+function bends(n, a, b) {
+  const corners = [Math.floor(a / n) * n + (b % n), Math.floor(b / n) * n + (a % n)];
+  return corners.map((c) => [...new Set([...straight(n, a, c), ...straight(n, c, b)])]);
+}
+const free = (cells, p, k) => !cells.some((c) => p.pairs.some((q, j) => j !== k && q.includes(c)));
+
+test('tutorial: Rätsel 1 und 2 haben zwei kurze, gerade, getrennte Wege', () => {
+  const [t1, t2] = JSON.parse(readFileSync(new URL('tutorial.json', dir), 'utf8'));
+  for (const p of [t1, t2]) {
+    const lines = p.pairs.map(([a, b]) => straight(p.n, a, b));
+    lines.forEach((l, k) => { assert.ok(l, `${p.id} Paar ${k} gerade`); assert.ok(free(l, p, k), p.id); });
+    assert.ok(!lines[0].some((c) => lines[1].includes(c)), `${p.id} getrennt`);
+  }
+  // Rätsel 1 waagrecht, Rätsel 2 senkrecht
+  assert.equal(Math.floor(t1.pairs[0][0] / 4), Math.floor(t1.pairs[0][1] / 4));
+  assert.equal(t2.pairs[0][0] % 4, t2.pairs[0][1] % 4);
+});
+
+test('tutorial: Rätsel 2 erlaubt die Schnitt-Vorführung (Weg 1 grenzt an ein inneres Feld von Weg 0)', () => {
+  const t2 = JSON.parse(readFileSync(new URL('tutorial.json', dir), 'utf8'))[1];
+  const inner = t2.solution[0].slice(1, -1);
+  assert.ok(t2.solution[1].some((c) => inner.some((i) => adjacent(4, c, i))));
+});
+
+test('tutorial: Rätsel 3 hat eine Gerade und eine Verbindung mit genau einer Kurve', () => {
+  const t3 = JSON.parse(readFileSync(new URL('tutorial.json', dir), 'utf8'))[2];
+  const line = straight(4, ...t3.pairs[0]);
+  assert.ok(line && free(line, t3, 0));
+  const [a, b] = t3.pairs[1];
+  assert.equal(straight(4, a, b), null);
+  const ok = bends(4, a, b).filter((l) => free(l, t3, 1) && !l.some((c) => line.includes(c)));
+  assert.ok(ok.length > 0);
+});
