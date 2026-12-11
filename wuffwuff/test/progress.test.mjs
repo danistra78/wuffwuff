@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CURVE, pickPuzzle, advance, stepBack, repeatTutorial, load, store, reset } from '../js/progress.js';
+import { CURVE, MAX_SIZES, pickPuzzle, advance, stepBack, repeatTutorial, setMax, load, store, reset } from '../js/progress.js';
 import { transform } from '../js/generator.js';
 
 const pull = f => JSON.parse(readFileSync(new URL(`../puzzles/${f}`, import.meta.url), 'utf8'));
@@ -331,10 +331,15 @@ test('load: gültiger Save mit current-Objekt bleibt erhalten', () => {
   assert.deepEqual(load(), save);
 });
 
-test('pickPuzzle: Index über count wird auf count-1 geklemmt, kein Throw', () => {
-  assert.doesNotThrow(() => pickPuzzle(pools, 1, 99));
-  assert.deepEqual(pickPuzzle(pools, 1, 99), pickPuzzle(pools, 1, 4));
+test('pickPuzzle: Übung klemmt Index über count auf count-1', () => {
   assert.deepEqual(pickPuzzle(pools, 0, 99), pickPuzzle(pools, 0, 2));
+});
+
+test('pickPuzzle: endlicher Abschnitt über count (Höchstgrösse) liefert gedrehte, verschiedene Rätsel', () => {
+  const a = pickPuzzle(pools, 5, 10), b = pickPuzzle(pools, 5, 11);
+  assert.equal(a.n, 9);
+  assert.match(a.id, /-t1$/);
+  assert.notEqual(a.regions, b.regions);
 });
 
 test('load: alter Save ohne settingsRev bekommt Auto-Pfoten aus, Rest bleibt', () => {
@@ -386,4 +391,52 @@ test('load: Save mit curveRev 2 wird nicht migriert', () => {
   const st = memStorage();
   st.setItem(KEY, JSON.stringify(baseSave({ section: 6, index: 12 })));
   assert.equal(load().index, 12);
+});
+
+test('MAX_SIZES: 5 bis 12', () => {
+  assert.deepEqual(MAX_SIZES, [5, 6, 7, 8, 9, 10, 11, 12]);
+});
+
+test('advance: an der Höchstgrösse 9×9 bleibt der Abschnitt, Index läuft weiter', () => {
+  let s = baseSave({ section: 5, index: 9, settings: { sound: true, autoMark: false, maxN: 9 } });
+  s = advance(s);
+  assert.deepEqual([s.section, s.index], [5, 10]);
+  s = advance(s);
+  assert.deepEqual([s.section, s.index], [5, 11]);
+});
+
+test('advance: unter der Höchstgrösse normal weiter', () => {
+  const s = advance(baseSave({ section: 4, index: 9, settings: { sound: true, autoMark: false, maxN: 9 } }));
+  assert.deepEqual([s.section, s.index], [5, 0]);
+});
+
+test('setMax: über der Grenze → Anfang der Höchstgrösse, current weg', () => {
+  const s = setMax(baseSave({ section: 7, index: 4, current: { puzzle: {}, cells: [] } }), 9);
+  assert.deepEqual([s.section, s.index, s.current, s.settings.maxN], [5, 0, null, 9]);
+});
+
+test('setMax: unter oder auf der Grenze bleibt der Stand', () => {
+  const save = baseSave({ section: 5, index: 3, current: { puzzle: {}, cells: [] } });
+  const s = setMax(save, 9);
+  assert.deepEqual([s.section, s.index, s.current], [5, 3, save.current]);
+});
+
+test('setMax: Grenze aufheben, dann geht es nach der Höchstgrösse weiter', () => {
+  let s = setMax(baseSave({ section: 5, index: 14 }), 9);
+  s = advance(setMax(s, undefined));
+  assert.deepEqual([s.section, s.index], [6, 0]);
+});
+
+test('setMax: gemerkter Rücksprung über der Grenze wird mitbegrenzt', () => {
+  const s = setMax(baseSave({ section: 0, index: 1, resume: { section: 7, index: 3, current: null } }), 9);
+  assert.deepEqual(s.resume, { section: 5, index: 0, current: null });
+});
+
+test('load: Höchstgrösse bleibt, ungültige wird verworfen, Stand darüber wird begrenzt', () => {
+  const s = memStorage();
+  s.setItem(KEY, JSON.stringify(baseSave({ section: 7, index: 2, settings: { sound: true, autoMark: false, maxN: 9 } })));
+  assert.deepEqual([load().section, load().settings.maxN], [5, 9]);
+  s.setItem(KEY, JSON.stringify(baseSave({ section: 7, index: 2, settings: { sound: true, autoMark: false, maxN: 4 } })));
+  assert.equal(load().section, 7);
+  assert.ok(!('maxN' in load().settings));
 });
