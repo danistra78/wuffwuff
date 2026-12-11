@@ -10,11 +10,11 @@ const load = (file) => JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
 // Datei: Grösse, Bälle, Spiegel, Tiefe, Anzahl
 const files = {
   'tutorial.json': { n: 4, balls: [1, 1], mirrors: [1, 2], depth: [0, 0], count: 3 },
-  '5.json': { n: 5, balls: [1, 1], mirrors: [2, 3], depth: [0, 0], count: 30 },
-  '6.json': { n: 6, balls: [2, 2], mirrors: [4, 5], depth: [0, 3], count: 40 },
-  '7.json': { n: 7, balls: [2, 3], mirrors: [6, 8], depth: [0, 3], count: 40 },
-  '8.json': { n: 8, balls: [3, 3], mirrors: [8, 11], depth: [1, 3], count: 40 },
-  '9.json': { n: 9, balls: [3, 4], mirrors: [10, 14], depth: [1, 3], count: 60 },
+  '5.json': { n: 5, balls: [2, 2], mirrors: [4, 6], depth: [0, 0], count: 30 },
+  '6.json': { n: 6, balls: [2, 3], mirrors: [6, 9], depth: [0, 3], count: 40, deepAt: 1 },
+  '7.json': { n: 7, balls: [3, 3], mirrors: [8, 11], depth: [1, 3], count: 40 },
+  '8.json': { n: 8, balls: [3, 4], mirrors: [10, 15], depth: [1, 3], count: 40 },
+  '9.json': { n: 9, balls: [4, 4], mirrors: [13, 16], depth: [1, 3], count: 60, deepAt: 2 },
 };
 const within = (x, [lo, hi]) => x >= lo && x <= hi;
 
@@ -46,8 +46,8 @@ for (const [file, spec] of Object.entries(files)) {
       assert.equal(r.depth, p.depth, p.id);
       // jeder Ball trifft mindestens einen Spiegel
       p.balls.forEach((_, k) => assert.ok(fly(p, p.solution, k).cells.some((c) => p.mirrors.includes(c)), `${p.id} Ball ${k}`));
-      // nach Spiegelzahl sortiert (7.json: je Tiefe-Gruppe)
-      if (file !== '7.json') { assert.ok(m >= mirrors, `${p.id} nach Spiegelzahl sortiert`); mirrors = m; }
+      // nach Spiegelzahl sortiert (gemischte Dateien: je Tiefe-Gruppe)
+      if (!spec.deepAt) { assert.ok(m >= mirrors, `${p.id} nach Spiegelzahl sortiert`); mirrors = m; }
       ids.add(p.id);
       canon.add(canonical(p));
     });
@@ -72,17 +72,17 @@ test('puzzles: Symmetrien erhalten Lösung, Tiefe und Sortierung', () => {
   }
 });
 
-test('7.json: Tiefe 0 und ≥ 1 abwechselnd, ~60 % Tiefe ≥ 1', () => {
-  const list = load('7.json');
-  const deep = list.filter((p) => p.depth >= 1).length;
-  assert.ok(deep >= 0.55 * list.length, `${deep} von ${list.length}`);
-  // pickPuzzle (shared/progress.js) zieht in Abschnitt 3 (10 Rätsel) pool[round(i * 0.7*(len-1)/9)]
-  const picked = Array.from({ length: 10 }, (_, i) => list[Math.round(i * 0.7 * (list.length - 1) / 9)]);
-  assert.ok(picked.filter((p) => p.depth >= 1).length >= 4);
-  // Wechsel nur so weit, wie die seltenere Sorte reicht
-  const bound = 2 * Math.min(list.length - deep, deep);
-  for (let i = 1; i < bound; i++) assert.notEqual(list[i].depth >= 1, list[i - 1].depth >= 1, `abwechselnd bei ${i}`);
-});
+// Gemischte Dateien: leichtere und schwerere Rätsel abwechselnd, je etwa die Hälfte,
+// damit pickPuzzle (shared/progress.js, unterer Teil des Vorrats) beide Sorten zieht
+for (const [file, spec] of Object.entries(files).filter(([, s]) => s.deepAt)) {
+  test(`${file}: Tiefe < ${spec.deepAt} und >= ${spec.deepAt} abwechselnd, je etwa die Hälfte`, () => {
+    const list = load(file);
+    const isDeep = (p) => p.depth >= spec.deepAt;
+    const deep = list.filter(isDeep).length;
+    assert.ok(deep >= 0.45 * list.length && deep <= 0.55 * list.length, `${deep} von ${list.length}`);
+    for (let i = 1; i < list.length; i++) assert.notEqual(isDeep(list[i]), isDeep(list[i - 1]), `abwechselnd bei ${i}`);
+  });
+}
 
 test('tutorial: Rätsel 1 hat 1 Spiegel, Startstellung schickt den Ball in einen Busch', () => {
   const [t1, t2, t3] = load('tutorial.json');

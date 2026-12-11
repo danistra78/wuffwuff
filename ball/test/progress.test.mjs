@@ -71,12 +71,14 @@ test('Kurve: Übung und Abschnitt 1 nur Tiefe 0', () => {
   assert.ok(depths(1, 5).every((d) => d === 0));
 });
 
-test('Kurve: Abschnitt 3 (7x7) mindestens 40 % Tiefe >= 1', () => {
-  const d = depths(3, 10);
+test('Kurve: Abschnitt 2 (6x6) mindestens 40 % Tiefe >= 1', () => {
+  const d = depths(2, 8);
   assert.ok(d.filter((x) => x >= 1).length / d.length >= 0.4, d.join());
 });
 
-test('Kurve: Abschnitte 4 und 5 nur Tiefe >= 1', () => {
-  assert.ok(depths(4, 10).every((d) => d >= 1), depths(4, 10).join());
-  assert.ok(depths(5, 20).every((d) => d >= 1), depths(5, 20).join());
+test('Kurve: ab Abschnitt 3 nur Tiefe >= 1, 9x9 zur Hälfte Tiefe >= 2', () => {
+  for (const s of [3, 4]) assert.ok(depths(s, 10).every((d) => d >= 1), depths(s, 10).join());
+  const d = depths(5, 20);
+  assert.ok(d.every((x) => x >= 1), d.join());
+  assert.ok(d.filter((x) => x >= 2).length >= 8, d.join());
 });
