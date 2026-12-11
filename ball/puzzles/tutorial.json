@@ -1,0 +1,5 @@
+[
+{"id":"t-1","n":4,"balls":[{"side":0,"i":1,"dog":9}],"mirrors":[5],"bushes":[1],"solution":[1],"start":[0],"depth":0},
+{"id":"t-2","n":4,"balls":[{"side":0,"i":1,"dog":8}],"mirrors":[5,9],"bushes":[1],"solution":[1,0],"start":[0,0],"depth":0},
+{"id":"t-3","n":4,"balls":[{"side":1,"i":2,"dog":1}],"mirrors":[5,6],"bushes":[9],"solution":[1,0],"start":[0,1],"depth":0}
+]
