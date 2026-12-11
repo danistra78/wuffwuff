@@ -16,15 +16,19 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys()
-    .then((keys) => Promise.all(keys
-      .filter((k) => k.startsWith('doggy-v') || (k.startsWith('start-v') && k !== CACHE))
-      .map((k) => caches.delete(k))))
-    .then(() => self.clients.claim())
-    // Fenster, die noch die alte Startseite zeigen, neu laden. Nicht in waitUntil warten:
+    .then((keys) => {
+      const old = keys.filter((k) => k.startsWith('doggy-v') || (k.startsWith('start-v') && k !== CACHE));
+      return Promise.all(old.map((k) => caches.delete(k))).then(() => old.some((k) => k.startsWith('doggy-v')));
+    })
+    .then((moved) => self.clients.claim().then(() => moved))
+    // Nur beim Umzug vom alten Spiel in der Wurzel (doggy-v… gelöscht): Fenster mit der alten
+    // Startseite neu laden. Sonst nie, weil navigate() eine laufende Navigation ins Spiel abbricht
+    // (Kind tippt beim ersten Besuch sofort auf ein Spiel). Nicht in waitUntil warten:
     // navigate() endet erst nach der Navigation, deren fetch-Event diesen SW erst nach
     // der Aktivierung erreicht (Deadlock). Fenster im Spiel nicht neu laden; ein Fehler
     // bei einem Fenster stoppt die anderen nicht.
-    .then(() => {
+    .then((moved) => {
+      if (!moved) return;
       self.clients.matchAll({ type: 'window' }).then((list) => {
         for (const c of list) {
           const p = new URL(c.url).pathname;
