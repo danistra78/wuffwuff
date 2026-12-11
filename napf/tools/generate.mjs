@@ -6,7 +6,7 @@ import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { rng } from '../../wuffwuff/js/generator.js';
-import { generate, canonical } from '../js/generator.js';
+import { generate, canonical, difficulty } from '../js/generator.js';
 import { solveLogic } from '../js/solver.js';
 
 // [n, Paare, Anzahl]
@@ -75,7 +75,7 @@ if (!isMainThread) {
     if (only !== null && n !== only) continue;
     const t0 = performance.now();
     const { chosen, starts, okStarts } = await runSize(n, pairs, count);
-    chosen.sort((a, b) => a.trials - b.trials); // stabil: Reihenfolge der Starts
+    chosen.sort((a, b) => difficulty(a.p) - difficulty(b.p)); // stabil: Reihenfolge der Starts
     const out = chosen.map(({ p }, i) => ({
       id: `${n}-${String(i + 1).padStart(3, '0')}`, n, pairs: p.pairs, solution: p.solution,
     }));
