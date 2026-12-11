@@ -1,5 +1,5 @@
 const APP = 'wuffwuff';
-const CACHE = 'wuffwuff-v41';
+const CACHE = 'wuffwuff-v42';
 const FILES = [
   './',
   './index.html',
@@ -38,6 +38,7 @@ const FILES = [
   '../shared/palette.js',
   '../shared/fonts/fredoka.woff2',
   '../shared/storage.js',
+  '../shared/progress.js',
   '../shared/hold.js',
   '../shared/sound.js',
   '../shared/wav.js',
