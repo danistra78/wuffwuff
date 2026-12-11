@@ -46,9 +46,9 @@ async function fire(fn, event) {
 }
 
 test('activate löscht doggy-v* und alte start-v*, behält wuffwuff-v*', async () => {
-  const store = new Map(['doggy-v28', 'start-v0', 'start-v1', 'start-v3', 'wuffwuff-v30', 'game2-v3'].map((k) => [k, new Map()]));
+  const store = new Map(['doggy-v28', 'start-v0', 'start-v1', 'start-v3', 'start-v4', 'wuffwuff-v30', 'game2-v3'].map((k) => [k, new Map()]));
   await fire(load(store).listeners.activate, {});
-  assert.deepEqual([...store.keys()], ['start-v3', 'wuffwuff-v30', 'game2-v3']);
+  assert.deepEqual([...store.keys()], ['start-v4', 'wuffwuff-v30', 'game2-v3']);
 });
 
 test('activate meldet sich nicht ab', async () => {
@@ -65,35 +65,35 @@ test('activate lädt offene Fenster neu', async () => {
   assert.deepEqual(seen, [ORIGIN, ORIGIN + 'index.html']);
 });
 
-test('fetch für «/» kommt offline aus start-v3', async () => {
-  const store = new Map([['start-v3', new Map([[ORIGIN, 'start']])]]);
+test('fetch für «/» kommt offline aus start-v4', async () => {
+  const store = new Map([['start-v4', new Map([[ORIGIN, 'start']])]]);
   const e = { request: { url: ORIGIN, method: 'GET' } };
   assert.equal(await fire(load(store).listeners.fetch, e), 'start');
 });
 
 test('fetch unter /wuffwuff/ wird nicht beantwortet', async () => {
-  const store = new Map([['start-v3', new Map([[ORIGIN + 'wuffwuff/', 'falsch']])]]);
+  const store = new Map([['start-v4', new Map([[ORIGIN + 'wuffwuff/', 'falsch']])]]);
   const e = { request: { url: ORIGIN + 'wuffwuff/', method: 'GET' } };
   await fire(load(store).listeners.fetch, e);
   assert.notEqual(e.responded, true);
 });
 
-test('install legt genau die fünf Dateien ab und ruft skipWaiting', async () => {
+test('install legt genau die sechs Dateien ab und ruft skipWaiting', async () => {
   const { listeners, spy } = load(new Map());
   await fire(listeners.install, {});
-  assert.deepEqual([...spy.added].map((r) => r.url), ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png']);
+  assert.deepEqual([...spy.added].map((r) => r.url), ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png']);
   assert.ok([...spy.added].every((r) => r.init && r.init.cache === 'reload'));
   assert.equal(spy.skipped, 1);
 });
 
-test('Navigation «/?x=1» kommt offline aus start-v3', async () => {
-  const store = new Map([['start-v3', new Map([[ORIGIN, 'start']])]]);
+test('Navigation «/?x=1» kommt offline aus start-v4', async () => {
+  const store = new Map([['start-v4', new Map([[ORIGIN, 'start']])]]);
   const e = { request: { url: ORIGIN + '?x=1', method: 'GET', mode: 'navigate' } };
   assert.equal(await fire(load(store).listeners.fetch, e), 'start');
 });
 
 test('fetch für /wuffwuff ohne Schrägstrich wird nicht beantwortet', async () => {
-  const store = new Map([['start-v3', new Map([[ORIGIN + 'wuffwuff', 'falsch']])]]);
+  const store = new Map([['start-v4', new Map([[ORIGIN + 'wuffwuff', 'falsch']])]]);
   const e = { request: { url: ORIGIN + 'wuffwuff', method: 'GET', mode: 'navigate' } };
   await fire(load(store).listeners.fetch, e);
   assert.notEqual(e.responded, true);
@@ -101,7 +101,7 @@ test('fetch für /wuffwuff ohne Schrägstrich wird nicht beantwortet', async () 
 
 test('Overview-Icon unter /wuffwuff/ kommt offline aus dem Wurzel-Cache', async () => {
   const url = ORIGIN + 'wuffwuff/icons/icon-512.png';
-  const store = new Map([['start-v3', new Map([[url, 'icon']])]]);
+  const store = new Map([['start-v4', new Map([[url, 'icon']])]]);
   assert.equal(await fire(load(store).listeners.fetch, { request: { url, method: 'GET' } }), 'icon');
 });
 
@@ -112,12 +112,12 @@ test('anderes unter /wuffwuff/icons/ bleibt unbeantwortet', async () => {
 });
 
 test('online: Netzantwort wird geliefert und der Cache aktualisiert', async () => {
-  const store = new Map([['start-v3', new Map([[ORIGIN + 'start.css', 'alt']])]]);
+  const store = new Map([['start-v4', new Map([[ORIGIN + 'start.css', 'alt']])]]);
   const res = { ok: true, clone() { return 'kopie'; } };
   const { listeners, spy } = load(store, [], async () => res);
   assert.equal(await fire(listeners.fetch, { request: { url: ORIGIN + 'start.css', method: 'GET' } }), res);
   assert.deepEqual(spy.put, [ORIGIN + 'start.css']);
-  assert.equal(store.get('start-v3').get(ORIGIN + 'start.css'), 'kopie');
+  assert.equal(store.get('start-v4').get(ORIGIN + 'start.css'), 'kopie');
 });
 
 test('online mit Fehlerstatus: nicht cachen', async () => {
@@ -145,6 +145,33 @@ test('activate navigiert keine Fenster unter /wuffwuff/ und übersteht Fehler', 
   await fire(load(new Map(), clients).listeners.activate, {});
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(seen, [ORIGIN + 'index.html']);
+});
+
+test('activate navigiert keine Fenster unter /napf/', async () => {
+  const seen = [];
+  const clients = [
+    { url: ORIGIN + 'napf/', navigate: async (u) => seen.push(u) },
+    { url: ORIGIN + 'napf/index.html', navigate: async (u) => seen.push(u) },
+    { url: ORIGIN + 'index.html', navigate: async (u) => seen.push(u) },
+  ];
+  await fire(load(new Map(), clients).listeners.activate, {});
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(seen, [ORIGIN + 'index.html']);
+});
+
+test('Navigation unter /napf/ und /napf ohne Schrägstrich wird nicht beantwortet', async () => {
+  for (const u of ['napf/', 'napf', 'napf/index.html']) {
+    const store = new Map([['start-v4', new Map([[ORIGIN + u, 'falsch']])]]);
+    const e = { request: { url: ORIGIN + u, method: 'GET', mode: 'navigate' } };
+    await fire(load(store).listeners.fetch, e);
+    assert.notEqual(e.responded, true, u);
+  }
+});
+
+test('Overview-Icon unter /napf/ kommt offline aus dem Wurzel-Cache', async () => {
+  const url = ORIGIN + 'napf/icons/icon-512.png';
+  const store = new Map([['start-v4', new Map([[url, 'icon']])]]);
+  assert.equal(await fire(load(store).listeners.fetch, { request: { url, method: 'GET' } }), 'icon');
 });
 
 test('activate wartet nicht auf navigate (sonst Deadlock bei der Aktivierung)', async () => {
