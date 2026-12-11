@@ -185,6 +185,7 @@ export function createBoard(svgEl, game, opts = {}) {
   // Endanimation eines Balls; der Ball verschwindet danach
   function finish(k, f, ballEl, inner, ms) {
     if (f.end === 'dog') {
+      opts.onCatch?.(k); // main.js: Bellen
       play(dogs[k], [{ transform: 'none' }, { transform: 'translateY(-14%) scale(1.15)' }, { transform: 'none' }], { duration: ms });
       play(inner, [{ transform: 'none' }, { transform: 'scale(0)' }], { duration: ms / 3, fill: 'forwards' });
     } else {
