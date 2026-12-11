@@ -100,17 +100,28 @@ test('Schritt 1: Hand auf erstem falschen Spiegel, nach dem Kippen Finger über 
   t.stop();
 });
 
-test('Fehlwurf: Hand zeigt wieder auf einen falschen Spiegel', async () => {
+test('Fehlwurf: Hand zeigt nach dem Wurf wieder auf einen falschen Spiegel', async () => {
   const { game, board, log, opts } = setup(2);
   startTutorial(board, game, 2, opts);
-  // falscher Spiegel gekippt, dann geworfen
-  const wrong = 0;
-  game.flip(wrong);
-  game.flip(1);
-  game.flip(1); // zurück; Stellung = start mit Spiegel 0 gekippt
-  const before = log.length;
+  // Übung 3: Start [0,1]; nur Spiegel 0 kippen -> [1,1], Ball fliegt hinaus
+  game.flip(0);
+  log.length = 0;
   await childThrow(game, board);
-  if (!game.solved) assert.equal(log.slice(before).some((l) => l[0] === 'point' && l[1] === 'mirror'), true);
+  assert.equal(game.solved, false);
+  assert.equal(game.lastFlights[0].end, 'out');
+  assert.deepEqual(log.filter((l) => l[0] === 'point'), [['point', 'mirror', hint(tut[2], game.ori).mirror]]);
+  assert.equal(hint(tut[2], game.ori).mirror, 1);
+});
+
+test('stop() mitten in der Demo: Brett wieder auf Start, Stapel leer', async () => {
+  const { game, board, opts } = setup(0);
+  const t = startTutorial(board, game, 0, { ...opts, speed: 1 });
+  await sleep(1900); // nach dem ersten Wurf, vor dem Kippen
+  t.stop();
+  await sleep(2500);
+  assert.deepEqual(game.ori, tut[0].start);
+  assert.equal(game.undoStack.length, 0);
+  assert.equal(game.redoStack.length, 0);
 });
 
 test('stop() mitten in der Demo: nichts mehr, Zustand ruhig', async () => {

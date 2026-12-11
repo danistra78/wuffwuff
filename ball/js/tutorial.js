@@ -55,24 +55,29 @@ export function startTutorial(board, game, step, opts = {}) {
   async function demo() {
     demoing = true;
     try {
+      // Spiegel und Zielwert kommen aus hint(), nicht fest verdrahtet
+      const h = hint(game.puzzle, game.ori);
       showThrowFinger(); await wait(1200); hideThrowFinger();
       if (stopped) return;
       await demoThrow(); await wait(500);
       if (stopped) return;
-      board.pointAt('mirror', 0); await wait(1200);
-      if (stopped) return;
-      game.flip(0); await wait(600);
-      if (stopped) return;
+      if (h?.type === 'flip') {
+        board.pointAt('mirror', h.mirror); await wait(1200);
+        if (stopped) return;
+        // absoluter Wert statt Umkippen: ein Tippen des Kindes zwischendurch kann ihn nicht umdrehen
+        game.set(game.ori.map((v, i) => (i === h.mirror ? h.value : v)), true); await wait(600);
+        if (stopped) return;
+      }
       showThrowFinger(); await wait(1200); hideThrowFinger();
       if (stopped) return;
       await demoThrow();
       if (stopped) return;
       if (game.solved) { opts.bark?.(); await board.celebrate?.(); }
-      // zurück auf Start: das Kind löst es selbst
+    } finally {
+      // auch bei stop() mitten in der Demo: zurück auf Start, Stapel leer (das Kind löst selbst)
       game.set([...game.puzzle.start], false);
       game.undoStack = [];
       game.redoStack = [];
-    } finally {
       demoing = false;
     }
     if (!stopped) point();
