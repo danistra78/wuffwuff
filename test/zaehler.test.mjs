@@ -11,13 +11,13 @@ test('zaehler.php: Muster gefunden und als JS-RegExp kompilierbar', () => {
 });
 
 test('zaehler.php: akzeptiert Ereignisse mit und ohne Spiel-Praefix', () => {
-  for (const ok of ['wuffwuff-neu', 'wuffwuff-start', 'wuffwuff-abschnitt-12', 'neu', 'start', 'abschnitt-3', 'napf-neu', 'napf-start', 'napf-abschnitt-3']) {
+  for (const ok of ['wuffwuff-neu', 'wuffwuff-start', 'wuffwuff-abschnitt-12', 'neu', 'start', 'abschnitt-3', 'napf-neu', 'napf-start', 'napf-abschnitt-3', 'ball-neu', 'ball-start', 'ball-abschnitt-3']) {
     assert.ok(re.test(ok), ok);
   }
 });
 
 test('zaehler.php: lehnt Unbekanntes und Fremdes ab', () => {
-  for (const bad of ['katze-start', 'napf-abschnitt-123', 'napf-', 'game2-start', 'wuffwuff-abschnitt-123', '../x', '', 'start\n..', 'wuffwuff-']) {
+  for (const bad of ['katze-start', 'napf-abschnitt-123', 'ball-abschnitt-123', 'napf-', 'game2-start', 'wuffwuff-abschnitt-123', '../x', '', 'start\n..', 'wuffwuff-']) {
     assert.ok(!re.test(bad), JSON.stringify(bad));
   }
 });

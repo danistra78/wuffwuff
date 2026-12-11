@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ball Brett-Prüfseite</title>
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+<div class="topbar">
+  <button class="btn" id="home" aria-label="Start">🏠</button>
+  <button class="btn" id="hint" aria-label="Hinweis">💡</button>
+  <button class="btn" id="throw" aria-label="Wurf">▶</button>
+</div>
+<div class="board-wrap"><svg id="board"></svg></div>
+<script type="module" src="board.js"></script>
+</body>
+</html>

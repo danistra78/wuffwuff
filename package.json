@@ -8,6 +8,7 @@
     "version": "node tools/version.mjs",
     "generate": "node wuffwuff/tools/generate.mjs",
     "generate:napf": "node napf/tools/generate.mjs",
+    "generate:ball": "node ball/tools/generate.mjs",
     "rauchtest": "node tools/rauchtest.mjs"
   }
 }
