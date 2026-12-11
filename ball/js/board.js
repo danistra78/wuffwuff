@@ -113,9 +113,11 @@ export function createBoard(svgEl, game, opts = {}) {
     return g;
   });
   const starts = balls.map((b) => entry(n, b));
+  const throwers = [];
   starts.forEach((s, k) => {
     const { x, y } = pos(s.r, s.c);
-    const g = el('g', {}, itemG);
+    const g = centered(el('g', {}, itemG));
+    throwers.push(g);
     // Pfeil vom Kreis ins Gitter (in Wurfrichtung)
     const dx = DC[s.d], dy = DR[s.d];
     // Kreis ragt etwas über den Ring hinaus (Ring nur halbe Feldbreite), Pfeilspitze bis in den Kachelrand
@@ -278,6 +280,15 @@ export function createBoard(svgEl, game, opts = {}) {
     play(fingerEl, [{ transform: 'none' }, { transform: 'translateY(-10%) scale(1.15)' }, { transform: 'none' }], { duration: 1000, iterations: reduced ? 1 : 3 });
   }
 
+  // Werfer und Doggy von Ball k hüpfen gemeinsam (Einführung bei zwei Bällen)
+  async function blinkPair(k) {
+    const ms = reduced ? 300 : 500;
+    const times = reduced ? 1 : 2;
+    const frames = [{ transform: 'none' }, { transform: 'scale(1.3)' }, { transform: 'none' }];
+    [throwers[k], dogs[k]].forEach((g) => play(g, frames, { duration: ms, iterations: times, easing: 'ease-in-out' }));
+    await sleep(ms * times + 150);
+  }
+
   async function celebrate() {
     const ms = reduced ? 300 : 900;
     const times = reduced ? 1 : 3;
@@ -334,5 +345,5 @@ export function createBoard(svgEl, game, opts = {}) {
     svgEl.removeAttribute('viewBox');
   }
 
-  return { animateThrow, skip, showHint, celebrate, pointAt, destroy };
+  return { animateThrow, skip, showHint, celebrate, pointAt, blinkPair, destroy };
 }
