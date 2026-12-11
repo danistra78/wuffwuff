@@ -141,14 +141,15 @@ export function defaultLang(languages = (typeof navigator !== 'undefined' && (na
   return hit ? hit.slice(0, 2).toLowerCase() : 'en';
 }
 
-// Knopf-Symbol aus dem Sprite in index.html
+// Knopf-Symbol aus shared/icons.svg (externes <use>, relativ zur Seite)
+const ICONS = '../shared/icons.svg#';
 export function icon(name) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'ico');
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(NS, 'use');
-  use.setAttribute('href', `#i-${name}`);
+  use.setAttribute('href', ICONS + 'i-' + name);
   svg.append(use);
   return svg;
 }

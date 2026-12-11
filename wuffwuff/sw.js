@@ -1,5 +1,5 @@
 const APP = 'wuffwuff';
-const CACHE = 'wuffwuff-v39';
+const CACHE = 'wuffwuff-v40';
 const FILES = [
   './',
   './index.html',
@@ -33,6 +33,8 @@ const FILES = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   '../shared/base.css',
+  '../shared/icons.svg',
+  '../shared/palette.js',
   '../shared/fonts/fredoka.woff2',
   '../shared/storage.js',
   '../shared/hold.js',
