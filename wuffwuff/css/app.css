@@ -46,7 +46,6 @@ svg.board .tut-hand-in.tap2 { animation-name: tut-tap2; }
 }
 
 /* Spielablauf */
-.sprite { position: absolute; }
 #start { align-items: center; justify-content: space-evenly; min-height: 0; }
 .startbar { display: flex; gap: 32px; justify-content: center; }
 .title { margin: 0; font-size: clamp(28px, 6vh, 44px); font-weight: 600; letter-spacing: 0.5px; text-align: center; color: var(--ink); }

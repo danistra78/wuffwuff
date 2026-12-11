@@ -1,0 +1,123 @@
+/* Napf: Brett */
+:root { --bar: 88px; }
+.topbar {
+  height: var(--bar); display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; gap: 12px;
+}
+.board-wrap { display: flex; justify-content: center; }
+svg.board {
+  display: block; --side: min(calc(100vw - 8px), calc(100vh - var(--bar) - 8px), 800px);
+  --side: min(calc(100vw - 8px), calc(100dvh - var(--bar) - 8px), 800px);
+  width: var(--side); height: var(--side); margin: 4px; overflow: visible;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+svg.board text { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; dominant-baseline: auto; }
+
+svg.board .cell { transform-box: view-box; }
+svg.board.celebrate .cell.dog { animation: celebrate 0.9s ease-in-out 3; }
+svg.board .tile.flash { animation: flash 0.5s ease-in-out 3; }
+@keyframes flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes celebrate {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-14px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  svg.board.celebrate .cell.dog, svg.board .tile.flash { animation-duration: 0.01s; animation-iteration-count: 1; }
+}
+
+/* Übung: Hand pulsiert, gekürzter Geisterweg wackelt */
+svg.board .tut-pulse { animation: tut-pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+svg.board .tut-wiggle { animation: tut-wiggle 0.4s ease-in-out 2; }
+@keyframes tut-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25) translateY(-6px); } }
+@keyframes tut-wiggle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  svg.board .tut-pulse, svg.board .tut-wiggle { animation: none; }
+}
+
+/* Spielablauf */
+#start { align-items: center; justify-content: space-evenly; min-height: 0; }
+.startbar { display: flex; gap: 32px; justify-content: center; }
+.title { margin: 0; font-size: clamp(28px, 6vh, 44px); font-weight: 600; letter-spacing: 0.5px; text-align: center; color: var(--ink); }
+.title::after { content: ''; display: block; height: 8px; width: 60%; margin: 6px auto 0; border-radius: 4px;
+  background: linear-gradient(90deg, #ff9db5, #ffd36e, #7fd8be, #8ab6ff); }
+.mascot { position: relative; font-size: clamp(64px, 11vh, 120px); line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+@media (max-height: 600px) { .mascot { font-size: clamp(48px, 9vh, 64px); } }
+.btn { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.btn.big { width: 220px; height: 96px; border-radius: 48px; font-size: 56px; color: #fff;
+  background: linear-gradient(135deg, #7c6cff, #a78bfa); box-shadow: 0 10px 24px rgba(124, 108, 255, 0.45); }
+@media (max-width: 480px) { .btn.big { width: 180px; height: 80px; border-radius: 40px; font-size: 46px; } }
+#game .board-wrap { flex: 1; align-items: center; min-height: 0; position: relative; }
+#start svg.board.preview { --side: min(40vw, 30vh); width: var(--side); height: var(--side); margin: 0; pointer-events: none; }
+.actions { display: flex; gap: 12px; }
+.dots { display: grid; grid-template-columns: repeat(var(--cols, 5), auto); gap: 10px; justify-content: center; }
+/* Schmale Handys: kleinere Knöpfe und Punkte, damit die Punkte nicht umbrechen */
+@media (max-width: 480px) {
+  .topbar { padding: 0 8px; gap: 8px; }
+  .topbar .actions { gap: 8px; }
+  .topbar .btn { width: 52px; height: 52px; min-width: 48px; min-height: 48px; font-size: 26px; }
+  .dots { gap: 6px; }
+  .dot { width: 14px; height: 14px; }
+}
+/* fünf Knöpfe brauchen die ganze Breite: Punkte in eine eigene Zeile darunter */
+@media (max-width: 600px) {
+  :root { --bar: 100px; }
+  .topbar { flex-wrap: wrap; align-content: center; row-gap: 8px; }
+  .topbar .dots { order: 1; flex-basis: 100%; }
+}
+.dot { width: 18px; height: 18px; border-radius: 50%; border: 0; background: #c9c2f5; }
+.dot.on { background: #7c6cff; }
+#game svg.board {
+  /* höchstens 800px, damit es am grossen Monitor handlich bleibt */
+  --side: min(calc(100vw - 8px - env(safe-area-inset-left) - env(safe-area-inset-right)),
+              calc(100vh - var(--bar) - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 800px);
+  --side: min(calc(100vw - 8px - env(safe-area-inset-left) - env(safe-area-inset-right)),
+              calc(100dvh - var(--bar) - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 800px);
+}
+svg.board.locked { pointer-events: none; }
+.next {
+  /* mitten aufs gelöste Brett */
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  animation: pop 0.5s ease-out;
+}
+.next:active { transform: translate(-50%, -50%) scale(0.94); }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .next { animation-name: fade-in; } }
+
+.btn.big .ico { width: 48px; height: 48px; stroke-width: 2.8; }
+.btn.big.yes { background: linear-gradient(135deg, #2fb380, #6fd6b3); box-shadow: 0 10px 24px rgba(47, 179, 128, 0.4); }
+.btn.big.no { background: linear-gradient(135deg, #f0607f, #ff9db5); box-shadow: 0 10px 24px rgba(240, 96, 127, 0.4); }
+.ask-q .ico { width: 96px; height: 96px; stroke-width: 2.2; color: #7c6cff; }
+
+/* Rückfrage «ganz von vorne» */
+dialog.ask {
+  border: 0; border-radius: 32px; background: #fff; color: var(--ink); padding: 32px;
+  box-shadow: 0 12px 40px rgba(59, 51, 102, 0.25);
+}
+dialog.ask::backdrop { background: rgba(59, 51, 102, 0.45); }
+.ask-q { font-size: 96px; line-height: 1; text-align: center; margin-bottom: 24px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.ask-text { font-family: Fredoka, system-ui, sans-serif; font-size: 22px; max-width: 18em; line-height: 1.3; margin: 16px auto 0; }
+.ask-row { display: flex; gap: 32px; justify-content: center; }
+
+/* ℹ️ Anleitung und Hinweise */
+dialog.info { width: min(92vw, 620px); max-height: 88vh; max-height: 88dvh; padding: 0; overflow: hidden; }
+dialog.info[open] { display: flex; flex-direction: column; }
+@media (max-height: 480px) { .title, .mascot { display: none; } }
+.info-body { max-height: 100%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
+  -webkit-user-select: text; user-select: text; font-size: 18px; line-height: 1.45; }
+.info-lang { display: flex; gap: 6px; justify-content: center; align-items: center; }
+.btn.info-x { margin-left: auto; }
+.info-lang .lang:first-child { margin-left: auto; }
+.menu-btn.lang { padding: 0 12px; white-space: nowrap; }
+.menu-btn.lang.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.info-title { margin: 8px 0 0; font-size: 30px; text-align: center; }
+.info-sub { margin: 0; text-align: center; }
+.info-body h3 { margin: 12px 0 0; font-size: 22px; }
+.info-body ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.info-foot { margin: 8px 0 0; font-size: 15px; text-align: center; }
+.info-foot a { color: inherit; }
+
+/* Fehlerfall */
+.retry { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); }
