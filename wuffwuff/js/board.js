@@ -27,6 +27,7 @@ export function createBoard(svgEl, game, opts = {}) {
   const size = n * CELL;
   const regions = regionMap(puzzle);
   const colors = assignColors(puzzle);
+  const big = n >= 9; // grosse Gitter: gröbere, kräftigere Muster und Pfoten
   const uid = `b${Math.random().toString(36).slice(2, 7)}`;
 
   svgEl.replaceChildren();
@@ -38,9 +39,12 @@ export function createBoard(svgEl, game, opts = {}) {
   const defs = el('defs', {}, svgEl);
   PATTERNS.forEach((name, c) => {
     if (name === 'none') return;
-    // 25 teilt CELL: jede Kachel beginnt mit derselben Musterlage
-    const p = el('pattern', { id: `${uid}-p${c}`, width: 25, height: 25, patternUnits: 'userSpaceOnUse' }, defs);
-    p.innerHTML = `<g transform="scale(${25 / 24})">${PATTERN_SVG[name]}</g>`;
+    // 25 bzw. 50 teilt CELL: jede Kachel beginnt mit derselben Musterlage
+    const t = big ? 50 : 25;
+    const p = el('pattern', { id: `${uid}-p${c}`, width: t, height: t, patternUnits: 'userSpaceOnUse' }, defs);
+    // gross: gröbere Kachel und rund 40 % kräftigere Deckkraft
+    const svg = big ? PATTERN_SVG[name].replace(/opacity="([\d.]+)"/g, (_, o) => `opacity="${o * 1.4}"`) : PATTERN_SVG[name];
+    p.innerHTML = `<g transform="scale(${t / 24})">${svg}</g>`;
   });
 
   const cellsOf = colors.map(() => []);
@@ -80,7 +84,7 @@ export function createBoard(svgEl, game, opts = {}) {
   const overlay = el('g', { class: 'overlay', 'pointer-events': 'none' }, svgEl);
   const cellCenter = (i) => ({ x: (i % n) * CELL + CELL / 2, y: Math.floor(i / n) * CELL + CELL / 2 });
 
-  const SYMBOL = { dog: ['🐶', 1], mark: ['🐾', 1], auto: ['🐾', 0.4], empty: ['', 1] };
+  const SYMBOL = { dog: ['🐶', 1], mark: ['🐾', 1], auto: ['🐾', big ? 0.55 : 0.4], empty: ['', 1] };
   function render() {
     const bad = game.conflicts();
     for (let i = 0; i < n * n; i++) {
@@ -88,7 +92,7 @@ export function createBoard(svgEl, game, opts = {}) {
       const [ch, op] = SYMBOL[v];
       texts[i].textContent = ch;
       texts[i].setAttribute('opacity', op);
-      texts[i].setAttribute('font-size', v === 'dog' ? CELL * 0.62 : CELL * 0.46);
+      texts[i].setAttribute('font-size', v === 'dog' ? CELL * 0.62 : CELL * (big ? 0.56 : 0.46));
       groups[i].classList.toggle('dog', v === 'dog');
       badges[i].setAttribute('display', v === 'dog' && bad.has(i) ? 'inline' : 'none');
     }
