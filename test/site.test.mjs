@@ -57,7 +57,7 @@ test('keine fremden Server', () => {
       if (url.startsWith('https://github.com/danistra78/wuffwuff')) continue;
       if (url.startsWith('https://wuffwuff.online/')) {
         const line = f.text.slice(f.text.lastIndexOf('\n', m.index) + 1, m.index);
-        if (/<meta property="og:[a-z:]+" content="$/.test(line)) continue;
+        if (/<meta property="og:[a-z:]+" content="$|<link rel="canonical" href="$/.test(line)) continue;
       }
       assert.fail(`${f.path}: fremde URL ${url}`);
     }
