@@ -1,0 +1,21 @@
+/* Napf: Brett */
+:root { --bar: 88px; }
+.board-wrap { display: flex; justify-content: center; }
+svg.board {
+  display: block; --side: min(calc(100vw - 8px), calc(100vh - var(--bar) - 8px), 800px);
+  width: var(--side); height: var(--side); margin: 4px; overflow: visible;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+svg.board text { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; dominant-baseline: auto; }
+
+svg.board .cell { transform-box: view-box; }
+svg.board.celebrate .cell.dog { animation: celebrate 0.9s ease-in-out 3; }
+svg.board .tile.flash { animation: flash 0.5s ease-in-out 3; }
+@keyframes flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes celebrate {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-14px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  svg.board.celebrate .cell.dog, svg.board .tile.flash { animation-duration: 0.01s; animation-iteration-count: 1; }
+}
