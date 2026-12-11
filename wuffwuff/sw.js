@@ -1,5 +1,5 @@
 const APP = 'wuffwuff';
-const CACHE = 'wuffwuff-v36';
+const CACHE = 'wuffwuff-v37';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const FILES = [
   './js/generator.js',
   './js/geometry.js',
   './js/info.js',
+  './js/keys.js',
   './js/main.js',
   './js/palette.js',
   './js/progress.js',
