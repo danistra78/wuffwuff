@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { P4, P5 } from './fixtures.mjs';
-import { emptyPaths, extend, isSolved, isConnected } from '../js/rules.js';
+import { readFileSync } from 'node:fs';
+import { rng } from '../../wuffwuff/js/generator.js';
+import { emptyPaths, extend, isSolved, isConnected, adjacent } from '../js/rules.js';
 import { countCompletions, findCompletion, nextLogicStep, solveLogic, hint } from '../js/solver.js';
 
 // Schritt von 💡 auf die Wege anwenden, wie es das Spiel täte
@@ -60,11 +62,9 @@ test('Regel 1: Kopf mit einem einzigen Ausweg muss dorthin', () => {
 
 test('nextLogicStep: Schritt nur am echten Wegende, auch ab dem Napf', () => {
   // Weg 0 steht am Napf 10; der Schritt muss dort ansetzen, nicht am Hund 14
-  const s = nextLogicStep(P4, [[10], []]);
-  assert.ok(s === null || s.k !== 0 || s.from === 10);
+  assert.deepEqual(nextLogicStep(P4, [[10], []]), { k: 0, from: 10, cell: 11 });
   // Weg 1 beginnt am Napf 6: 6 → 7 ist fest (Ecke 3 braucht 7), Anfang beim Napf
-  const t = nextLogicStep(P4, [[], [6, 7, 3]]);
-  assert.ok(t === null || t.k !== 1 || t.from === 3);
+  assert.deepEqual(nextLogicStep(P4, [[], [6, 7, 3]]), { k: 1, from: 3, cell: 2 });
 });
 
 test('solveLogic löst die Fixtures; Probe-Schritte werden gezählt (Regel 3)', () => {
@@ -121,8 +121,13 @@ test('hint: blockierter Stand ohne Füllregel gibt error beim jüngsten Weg', ()
 test('hint: gelöstes Brett gibt null', () => {
   assert.equal(hint(P5, P5.solution, true, []), null);
   assert.equal(hint(P5, P5.solution, false, []), null);
-  const alt = [[10, 15, 20, 21, 22, 23, 24, 19, 14], [12, 7, 2, 3, 4, 9, 8, 13], [1, 0, 5, 6, 11, 16, 17, 18]];
-  assert.ok(isSolved(P5, alt, true));
+  // Andere Verbindung, die nicht alle Felder füllt: gilt nur ohne Füllregel als gelöst
+  const alt = [[10, 15, 20, 21, 22, 23, 24, 19, 14], [12, 13], [1, 2, 3, 8, 7, 6, 11, 16, 17, 18]];
+  assert.notDeepEqual(alt, P5.solution);
+  assert.ok(isSolved(P5, alt, false));
+  assert.ok(!isSolved(P5, alt, true));
+  assert.equal(hint(P5, alt, false, []), null);
+  assert.equal(hint(P5, alt, true, []).type, 'error');
 });
 
 test('hint: wiederholt angewendet löst das Brett (beide Modi)', () => {
@@ -147,5 +152,58 @@ test('hint: wiederholt von einem falschen Weg aus, error wird behoben', () => {
   assert.equal(hint(P5, paths, true, [0]).type, 'step');
 });
 
-// Fixture kommt mit Task 6 (Generator)
-test.todo('hint auf 9×9 mit 8 Paaren < 200 ms, lösbar und blockiert');
+test('hint: Budget aufgebraucht gibt zuerst einen Schritt auf der Lösung, ohne Weg zu kürzen', () => {
+  // Weg 1 ist ein gültiger Umweg; Paar 0 ist offen und leer, sein erster Lösungsschritt ist frei
+  const paths = [[], [12, 7, 8], []];
+  assert.equal(findCompletion(P5, paths, 1), undefined);
+  assert.deepEqual(hint(P5, paths, false, [1], 1), { type: 'step', k: 0, from: 10, cell: 15 });
+  // Weg 0 ist Präfix der Lösung und hat Vorrang vor leeren Wegen weiter hinten in order
+  const next = hint(P5, [[10, 15], [12, 7, 8], []], false, [1, 0], 1);
+  assert.deepEqual(next, { type: 'step', k: 0, from: 15, cell: 20 });
+});
+
+test('hint: Budget aufgebraucht und kein Weg auf der Lösung: Weg auf das Lösungspräfix kürzen', () => {
+  const paths = [[10, 5], [12, 11], [1, 6]];
+  assert.deepEqual(hint(P5, paths, false, [1], 1), { type: 'error', k: 1, keep: 1 });
+});
+
+// Zustände auf einem 9×9-Rätsel: zufälliger Fehlweg eines Paars, lösbar oder blockiert
+function wrongWalks(puzzle, seed, tries) {
+  const { n } = puzzle, rand = rng(seed), out = { solvable: [], blocked: [] };
+  const nbs = (c) => [c - n, c - 1, c + 1, c + n].filter((d) => d >= 0 && d < n * n && adjacent(n, c, d));
+  for (let t = 0; t < tries; t++) {
+    const k = Math.floor(rand() * puzzle.pairs.length);
+    const paths = emptyPaths(puzzle);
+    paths[k] = [puzzle.pairs[k][0]];
+    for (let s = 2 + Math.floor(rand() * 6); s > 0; s--) {
+      const used = paths.flat();
+      const o = nbs(paths[k].at(-1)).filter((c) => !used.includes(c) && !puzzle.pairs.flat().includes(c));
+      if (!o.length) break;
+      paths[k] = [...paths[k], o[Math.floor(rand() * o.length)]];
+    }
+    const f = findCompletion(puzzle, paths);
+    if (f) out.solvable.push({ k, paths });
+    else if (f === null) out.blocked.push({ k, paths });
+  }
+  return out;
+}
+
+test('hint auf 9×9 mit 8 Paaren < 200 ms, lösbar und blockiert (ohne Füllregel)', () => {
+  const list = JSON.parse(readFileSync(new URL('../puzzles/9.json', import.meta.url), 'utf8'));
+  let solvable = 0, blocked = 0;
+  for (const i of [0, 25, 35, 50, 60, 90]) {
+    const p = list[Math.min(i, list.length - 1)];
+    const w = wrongWalks(p, 5, 30);
+    for (const [kind, states] of [['lösbar', w.solvable], ['blockiert', w.blocked]]) {
+      for (const { k, paths } of states.slice(0, 3)) {
+        const t0 = performance.now();
+        const h = hint(p, paths, false, [k]);
+        const ms = performance.now() - t0;
+        assert.ok(ms < 200, `${p.id} ${kind}: ${ms.toFixed(0)} ms`);
+        assert.ok(h && (h.type === 'step' || h.type === 'error'));
+        if (kind === 'lösbar') solvable++; else blocked++;
+      }
+    }
+  }
+  assert.ok(solvable > 0 && blocked > 0, `lösbar ${solvable}, blockiert ${blocked}`);
+});

@@ -1,7 +1,7 @@
 // Löser und 💡 für Napf. Zellindex i = row*n + col.
 // Zwei Werkzeuge: eine Suche mit Knotenbudget (Zählen, Vervollständigen)
 // und ein logischer Löser mit zwei Köpfen pro Paar (Regeln 1–3).
-import { isConnected, isSolved, emptyPaths } from './rules.js';
+import { isConnected, isSolved, emptyPaths, ownerOf } from './rules.js';
 
 const nbCache = new Map();
 function neighbours(n) {
@@ -118,7 +118,7 @@ export function countCompletions(puzzle, limit = 2, budget = 2e6) {
 
 // Eine Verbindung aller Paare ohne Füllregel, vorhandene Wege bleiben Präfix.
 // null = keine, undefined = Budget überschritten
-export function findCompletion(puzzle, paths, budget = 2e5) {
+export function findCompletion(puzzle, paths, budget = 1e4) {
   const r = search(puzzle, paths, false, 1, budget, true);
   if (r.solution) return r.solution;
   return r.over ? undefined : null;
@@ -299,15 +299,22 @@ function nextOf(s, k, path) {
     : { type: 'step', k, from: s[0], cell: s[1] };
 }
 
-export function hint(puzzle, paths, fillAll, order = []) {
+// budget: Knotenbudget der Suche (nur zum Testen anders als der Standard)
+export function hint(puzzle, paths, fillAll, order = [], budget = undefined) {
   if (isSolved(puzzle, paths, fillAll)) return null;
   const P = puzzle.pairs.length;
   const ord = [...new Set([...order, ...puzzle.pairs.keys()])].filter((k) => k < P);
   const open = ord.filter((k) => !isConnected(puzzle, paths[k], k));
   const dev = ord.filter((k) => !orient(puzzle.solution[k], paths[k]));
+  // Schritt entlang der Lösung für ein offenes Paar, dessen Weg Präfix ist und dessen nächstes Feld frei ist
   const fromSolution = () => {
-    const k = open.find((j) => orient(puzzle.solution[j], paths[j]));
-    return k === undefined ? null : nextOf(orient(puzzle.solution[k], paths[k]), k, paths[k]);
+    for (const k of open) {
+      const s = orient(puzzle.solution[k], paths[k]);
+      if (!s) continue;
+      const step = nextOf(s, k, paths[k]);
+      if (ownerOf(paths, step.cell) < 0) return step;
+    }
+    return null;
   };
   const error = (k, keep) => ({ type: 'error', k, keep });
   if (fillAll) {
@@ -316,15 +323,16 @@ export function hint(puzzle, paths, fillAll, order = []) {
     return s ? { type: 'step', ...s } : fromSolution();
   }
   if (!dev.length) return fromSolution();
-  const found = findCompletion(puzzle, paths);
+  const found = findCompletion(puzzle, paths, budget);
   if (found) {
     const k = open[0];
     return nextOf(found[k], k, paths[k]);
   }
   const k = dev[0], path = paths[k], fallback = error(k, commonPrefix(puzzle.solution[k], path));
-  if (found === undefined) return fallback;
+  // Budget aufgebraucht: lieber ein sicherer Schritt auf der Lösung, erst dann den Weg kürzen
+  if (found === undefined) return fromSolution() || fallback;
   // Die Vervollständigbarkeit nimmt mit der Länge ab: grösstes Präfix finden, das noch geht
-  const cut = (keep) => findCompletion(puzzle, paths.map((p, i) => (i === k ? p.slice(0, keep) : p)));
+  const cut = (keep) => findCompletion(puzzle, paths.map((p, i) => (i === k ? p.slice(0, keep) : p)), budget);
   let lo = 0, hi = path.length - 1;
   if (!cut(0)) return fallback;
   while (lo < hi) {
