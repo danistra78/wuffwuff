@@ -14,6 +14,11 @@ export const CURVE = [
   { n: 12, count: Infinity },
 ];
 
+// wählbare Höchstgrössen im Elternmenü (ohne Übung)
+export const MAX_SIZES = CURVE.filter((c) => !c.tutorial).map((c) => c.n);
+// Abschnitt der Höchstgrösse; ohne gültige Grenze der letzte
+const capOf = (maxN) => { const i = CURVE.findIndex((c) => c.n === maxN && !c.tutorial); return i > 0 ? i : CURVE.length - 1; };
+
 const KEY = 'doggyBattle.v1';
 const VERSION = 1;
 const DEFAULT_SETTINGS = { sound: true, autoMark: false };
@@ -40,14 +45,14 @@ function defaultSave() {
 export function pickPuzzle(pools, section, index) {
   const { n, count } = CURVE[section];
   const pool = pools[n];
-  // Index auf den gültigen Bereich klemmen, damit nie ausserhalb des Pools gelesen wird
-  const last = count === Infinity ? Infinity : count - 1;
-  const i = Math.min(index, last);
+  // Übung: Index auf den gültigen Bereich klemmen, damit nie ausserhalb des Pools gelesen wird
+  if (CURVE[section].tutorial) return pool[Math.min(index, count - 1)];
 
-  if (CURVE[section].tutorial) return pool[i];
-
-  if (count === Infinity) {
+  // Endlos: letzter Abschnitt, oder Höchstgrösse erreicht (Index über count)
+  if (count === Infinity || index >= count) {
     const len = pool.length;
+    // an der Höchstgrösse gleich gedreht beginnen, damit die eben gespielten Originale nicht wiederkommen
+    const i = count === Infinity ? index : index - count + len;
     const t = Math.floor(i / len) % 8;
     const p = pool[i % len];
     return { ...transform(p, t), id: `${p.id}-t${t}` };
@@ -56,11 +61,11 @@ export function pickPuzzle(pools, section, index) {
   // Endlicher Abschnitt: gleichmässig über die unteren 70 % des Pools.
   // count === 1 umgehen, sonst Division durch 0.
   const len = pool.length;
-  const k = count === 1 ? 0 : Math.round((i * (0.7 * (len - 1))) / (count - 1));
+  const k = count === 1 ? 0 : Math.round((index * (0.7 * (len - 1))) / (count - 1));
   return pool[k];
 }
 
-// Nächstes Rätsel: nächster Index, bzw. nächster Abschnitt am Ende
+// Nächstes Rätsel: nächster Index, bzw. nächster Abschnitt am Ende; an der Höchstgrösse endlos weiter
 export function advance(save) {
   const { section, index } = save;
   const { count } = CURVE[section];
@@ -71,10 +76,11 @@ export function advance(save) {
     return { ...rest, ...resume, totalSolved: save.totalSolved + 1 };
   }
 
+  const next = last && section < capOf(save.settings?.maxN);
   return {
     ...save,
-    section: last ? section + 1 : section,
-    index: last ? 0 : index + 1,
+    section: next ? section + 1 : section,
+    index: next ? 0 : index + 1,
     totalSolved: save.totalSolved + 1,
     current: null,
   };
@@ -98,6 +104,18 @@ export function repeatTutorial(save) {
   return { ...save, section: 0, index: 0, current: null, ...(resume ? { resume } : {}) };
 }
 
+// Höchstgrösse setzen (undefined = alle); wer darüber steht, macht am Anfang der Höchstgrösse weiter
+export function setMax(save, maxN) {
+  const cap = capOf(maxN);
+  const top = { section: cap, index: 0, current: null };
+  return {
+    ...save,
+    settings: { ...save.settings, maxN },
+    ...(save.section > cap ? top : {}),
+    ...(save.resume?.section > cap ? { resume: top } : {}),
+  };
+}
+
 // Lädt den Save; bei fehlendem, kaputtem oder fremdem Eintrag der Standard
 export function load() {
   const data = read(KEY);
@@ -114,7 +132,9 @@ export function load() {
   if (data.settingsRev !== SETTINGS_REV) merged.autoMark = false;
   // Curve-Rev 2: wer im alten Endlos-10×10 schon 10 gelöst hat, steht beim letzten 10×10 (laufendes Rätsel bleibt)
   const moved = data.curveRev !== CURVE_REV && data.section === 6 && data.index >= 10 ? { index: 9 } : {};
-  return {
+  // ungültige Höchstgrösse verwerfen; gültige auch auf den Stand anwenden
+  if ('maxN' in merged && !MAX_SIZES.includes(merged.maxN)) delete merged.maxN;
+  const out = {
     ...base,
     ...data,
     ...moved,
@@ -122,6 +142,7 @@ export function load() {
     settingsRev: SETTINGS_REV,
     curveRev: CURVE_REV,
   };
+  return 'maxN' in merged ? setMax(out, merged.maxN) : out;
 }
 
 const validPos = (section, index) =>

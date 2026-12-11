@@ -2,7 +2,7 @@
 import { Game } from './state.js';
 import { createBoard } from './board.js';
 import { hint } from './solver.js';
-import { CURVE, advance, stepBack, repeatTutorial, load, store, reset } from './progress.js';
+import { CURVE, MAX_SIZES, advance, stepBack, repeatTutorial, setMax, load, store, reset } from './progress.js';
 import { restoreGame } from './restore.js';
 import { initSound, bark, testSound } from '../../shared/sound.js';
 import { openMenu } from '../../shared/menu.js';
@@ -59,11 +59,12 @@ function persist() {
   store(save);
 }
 
-// Punkte: Fortschritt im Abschnitt; 12x12 (endlos) zeigt je 5 Rätsel
+// Punkte: Fortschritt im Abschnitt; endlos (12x12 oder Höchstgrösse erreicht) zeigt je 5 Rätsel
 function renderDots() {
   const { count } = CURVE[save.section];
-  const total = count === Infinity ? 5 : count;
-  const filled = count === Infinity ? save.index % 5 : save.index;
+  const endless = count === Infinity || save.index >= count;
+  const total = endless ? 5 : count;
+  const filled = endless ? save.index % 5 : save.index;
   const dots = $('dots');
   dots.replaceChildren();
   // höchstens 5 Punkte pro Reihe, also bei 8 oder 10 zwei gleichmässige Reihen
@@ -231,6 +232,14 @@ function openParentMenu() {
       { type: 'toggle', label: 'Automatische Pfoten', checked: !!save.settings.autoMark, onChange: (v) => toggle('autoMark', v) },
       { type: 'button', label: 'Übung wiederholen', close: true, onClick() { apply(repeatTutorial(save)); rebuild(); } },
       { type: 'button', label: 'Eine Grösse zurück', close: true, onClick() { if (save.section === 0) return; apply(stepBack(save)); rebuild(); } },
+      { type: 'select', label: 'Grösste Grösse', value: String(save.settings.maxN ?? ''),
+        options: [['', 'Alle'], ...MAX_SIZES.slice(0, -1).map((n) => [String(n), `${n}×${n}`])],
+        onChange(v) {
+          const before = save.section;
+          save = setMax(save, v ? Number(v) : undefined);
+          store(save);
+          if (save.section !== before) rebuild();
+        } },
       { type: 'reset', onConfirm: resetProgress },
       { type: 'text', label: `Gelöste Rätsel: ${save.totalSolved}` },
     ],

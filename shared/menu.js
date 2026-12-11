@@ -7,6 +7,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 // rows: { type: 'toggle', label, checked, onChange(checked) } | { type: 'button', label, onClick, close? }
+//     | { type: 'select', label, value, options: [[value, text]], onChange(value) }
 //     | { type: 'reset', onConfirm } | { type: 'text', label }
 export function openMenu({ version, rows }) {
   const dlg = el('dialog', { className: 'menu' });
@@ -27,6 +28,11 @@ export function openMenu({ version, rows }) {
       cb.setAttribute('switch', '');
       cb.addEventListener('change', () => r.onChange(cb.checked));
       return [el('label', { className: 'menu-row' }, el('span', {}, r.label), cb)];
+    }
+    if (r.type === 'select') {
+      const sel = el('select', {}, ...r.options.map(([value, text]) => el('option', { value, selected: value === r.value }, text)));
+      sel.addEventListener('change', () => r.onChange(sel.value));
+      return [el('label', { className: 'menu-row' }, el('span', {}, r.label), sel)];
     }
     if (r.type === 'button') return [btn(r.label, () => { r.onClick(); if (r.close) close(); })];
     if (r.type === 'reset') {
