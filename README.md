@@ -41,6 +41,16 @@ Zweites Spiel im selben Haus: Wegerätsel, bei dem jeder Hund zu seinem Napf gef
 - Gelöst ist das Rätsel, wenn alle Paare verbunden sind (mit «Alle Felder füllen» zusätzlich jedes Feld belegt). 💡 zeigt einen Fehler oder den nächsten Schritt.
 - Elternmenü (⚙️ oder 🏠 1 Sekunde halten): Ton, **Alle Felder füllen** (Standard aus), Übung wiederholen, eine Grösse zurück, Fortschritt zurücksetzen. Napf hat einen eigenen Spielstand, WuffWuff bleibt unberührt.
 
+## Ball 🎾
+
+Drittes Spiel im selben Haus: Spiegelrätsel, bei dem jeder Ball zu seinem Hund fliegen soll. Ohne Lesen spielbar, Farben mit Mustern.
+
+👉 **Spielen:** https://wuffwuff.online/ball/
+
+- Spiegel antippen, damit sie sich drehen (`/` oder `\`); dann ▶ drücken, die Bälle fliegen los. Büsche sind im Weg, ▶ geht beliebig oft.
+- Gelöst ist das Rätsel, wenn jeder Ball bei seinem Hund ankommt. 💡 zeigt einen Fehler oder den nächsten Schritt.
+- Elternmenü (⚙️ oder 🏠 1 Sekunde halten): Ton, Übung wiederholen, eine Grösse zurück, Fortschritt zurücksetzen. Ball hat einen eigenen Spielstand, die anderen Spiele bleiben unberührt.
+
 ## Auf dem iPad installieren
 
 Seite in Safari öffnen, Teilen → «Zum Home-Bildschirm». Danach startet das Spiel im Vollbild und läuft auch offline.
@@ -101,6 +111,16 @@ A second game under the same roof: a path puzzle where every doggy is led to its
 - The puzzle is solved when all pairs are connected (with “Fill all squares” also every square is used). 💡 points out a mistake or the next step.
 - Parent menu (⚙️ or hold 🏠 for 1 second): sound, **Fill all squares** (off by default), repeat the tutorial, one size back, reset progress. Napf has its own save, WuffWuff stays untouched.
 
+### Ball 🎾
+
+A third game under the same roof: a mirror puzzle where every ball should fly to its doggy. Playable without reading, colours come with patterns.
+
+👉 **Play:** https://wuffwuff.online/ball/
+
+- Tap mirrors to turn them (`/` or `\`), then press ▶ and the balls fly. Bushes are in the way; ▶ can be pressed as often as you like.
+- The puzzle is solved when every ball reaches its doggy. 💡 points out a mistake or the next step.
+- Parent menu (⚙️ or hold 🏠 for 1 second): sound, repeat the tutorial, one size back, reset progress. Ball has its own save, the other games stay untouched.
+
 ### Install on the iPad
 
 Open the page in Safari, Share → “Add to Home Screen”. The game then starts full screen and also works offline.
@@ -132,9 +152,9 @@ python3 -m http.server   # dann/then http://localhost:8000/
 npm test
 ```
 
-**Aufbau / Structure:** ein Ordner pro Spiel (`wuffwuff/`, `napf/`), gemeinsame Werkzeugkiste in `shared/`, Übersicht im Wurzelordner.
+**Aufbau / Structure:** ein Ordner pro Spiel (`wuffwuff/`, `napf/`, `ball/`), gemeinsame Werkzeugkiste in `shared/`, Übersicht im Wurzelordner.
 Jedes Spiel ist für sich installierbar und hat seinen eigenen Speicherschlüssel.
-One folder per game (`wuffwuff/`, `napf/`), a shared toolbox in `shared/`, an overview at the root. Each game is installable on its own and has its own storage key.
+One folder per game (`wuffwuff/`, `napf/`, `ball/`), a shared toolbox in `shared/`, an overview at the root. Each game is installable on its own and has its own storage key.
 
 **Wichtig beim Ändern / When changing shipped files:** nach jeder Änderung an einer Datei, die ein Spiel cacht, `npm run version`
 ausführen (erhöht `APP_VERSION` und `CACHE` zusammen); neue Dateien zusätzlich in `FILES` der `sw.js` eintragen. `npm test` prüft beides.
