@@ -19,3 +19,12 @@ svg.board .tile.flash { animation: flash 0.5s ease-in-out 3; }
 @media (prefers-reduced-motion: reduce) {
   svg.board.celebrate .cell.dog, svg.board .tile.flash { animation-duration: 0.01s; animation-iteration-count: 1; }
 }
+
+/* Übung: Hand pulsiert, gekürzter Geisterweg wackelt */
+svg.board .tut-pulse { animation: tut-pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+svg.board .tut-wiggle { animation: tut-wiggle 0.4s ease-in-out 2; }
+@keyframes tut-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25) translateY(-6px); } }
+@keyframes tut-wiggle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  svg.board .tut-pulse, svg.board .tut-wiggle { animation: none; }
+}
