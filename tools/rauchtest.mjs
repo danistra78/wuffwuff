@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SHOTS = join(ROOT, 'rauchtest-bilder');
 const SAVE_KEY = 'doggyBattle.v1'; // Spielstand-Schlüssel (wuffwuff/js/progress.js)
+const NAPF_KEY = 'napf.v1'; // Spielstand-Schlüssel (napf/js/progress.js)
 const DEVICES = ['iPhone 15', 'iPad Pro 11 landscape'];
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -94,6 +95,59 @@ async function run(browser, devices, base, name) {
   return fails;
 }
 
+// Napf: kein Tastenspiel, ein Weg wird mit der Maus (Drag) vom Hund ein Feld weiter gezogen
+async function runNapf(browser, devices, base, name) {
+  const fails = [];
+  const ctx = await browser.newContext({ ...devices[name] });
+  const page = await ctx.newPage();
+  const { host } = new URL(base);
+  page.on('console', (m) => { if (m.type() === 'error') fails.push(`Konsole: ${m.text()}`); });
+  page.on('pageerror', (e) => fails.push(`Seitenfehler: ${e.message}`));
+  page.on('request', (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.host !== host) fails.push(`fremder Host: ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400) fails.push(`HTTP ${r.status()}: ${r.url()}`); });
+  const check = async (label, fn) => { try { await fn(); } catch (e) { fails.push(`${label}: ${e.message.split('\n')[0]}`); } };
+  const covered = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k))?.current?.paths.flat().length ?? 0, NAPF_KEY);
+
+  try {
+    await check('Napf lädt', async () => {
+      await page.goto(base + '/napf/', { waitUntil: 'load' });
+      await page.waitForSelector('#start:not([hidden])', { timeout: 10000 });
+    });
+    await check('Napf Service Worker', async () => {
+      const scope = await page.evaluate(() => Promise.race([
+        navigator.serviceWorker.ready.then((r) => r.scope),
+        new Promise((_, no) => setTimeout(() => no(new Error('nicht bereit nach 10 s')), 10000)),
+      ]));
+      if (!scope.endsWith('/napf/')) throw new Error(`Scope ${scope}`);
+    });
+    await check('Napf startet (▶️ antippen)', async () => {
+      await page.tap('#play');
+      await page.waitForSelector('#game:not([hidden]) #board .cell', { timeout: 5000 });
+    });
+    await check('Weg ziehen ändert den Spielstand', async () => {
+      await page.waitForTimeout(500);
+      const before = await covered();
+      const board = await page.locator('#board').boundingBox();
+      const dog = await page.locator('#board .cell.dog').first().boundingBox();
+      const x = dog.x + dog.width / 2;
+      const y = dog.y + dog.height / 2;
+      const step = board.width / 4; // Brett 4×4 (Übung): ein Feld weiter, zur Mitte hin
+      const dx = x < board.x + board.width / 2 ? step : -step;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx / 2, y, { steps: 4 });
+      await page.mouse.move(x + dx, y, { steps: 4 });
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      if ((await covered()) <= before) throw new Error('keine Änderung');
+    });
+    await page.screenshot({ path: join(SHOTS, `napf-${name.replace(/\W+/g, '-')}.png`) });
+  } finally {
+    await ctx.close();
+  }
+  return fails;
+}
+
 const { chromium, devices } = await loadPlaywright();
 const arg = process.argv[2];
 const srv = arg ? null : await serveLocal();
@@ -103,9 +157,11 @@ const browser = await chromium.launch();
 let failed = 0;
 try {
   for (const name of DEVICES) {
-    const fails = await run(browser, devices, base, name);
-    failed += fails.length;
-    console.log(fails.length ? `✗ ${name}\n  - ${fails.join('\n  - ')}` : `✓ ${name}`);
+    for (const [label, fn] of [['WuffWuff', run], ['Napf', runNapf]]) {
+      const fails = await fn(browser, devices, base, name);
+      failed += fails.length;
+      console.log(fails.length ? `✗ ${label} ${name}\n  - ${fails.join('\n  - ')}` : `✓ ${label} ${name}`);
+    }
   }
 } finally {
   await browser.close();

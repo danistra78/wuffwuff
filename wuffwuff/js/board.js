@@ -1,5 +1,6 @@
 // SVG-Gitter: Darstellung und Touch-Eingabe. Zeichnet nur; Spielzustand liegt in Game.
 import { PALETTE, PATTERNS, assignColors } from './palette.js';
+import { PATTERN_SVG } from '../../shared/palette.js';
 import { regionMap } from './rules.js';
 import { cellAt, classifyGesture } from './geometry.js';
 
@@ -14,27 +15,6 @@ const el = (name, attrs = {}, parent) => {
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   if (parent) parent.append(e);
   return e;
-};
-
-// Muster: dezente, graue, durchscheinende Striche über der Pastellfläche; gezeichnet in 24x24, als Kachel 25x25
-const S = 'stroke="#4a4a4a" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round" fill="none"';
-const PATTERN_SVG = {
-  dots: '<circle cx="6" cy="6" r="2.6" fill="#4a4a4a" fill-opacity="0.28"/><circle cx="18" cy="18" r="2.6" fill="#4a4a4a" fill-opacity="0.28"/>',
-  stripes: `<path d="M0 6H24M0 18H24" ${S}/>`,
-  checks: '<rect x="0" y="0" width="12" height="12" fill="#4a4a4a" fill-opacity="0.16"/><rect x="12" y="12" width="12" height="12" fill="#4a4a4a" fill-opacity="0.16"/>',
-  waves: `<path d="M0 8Q6 2 12 8T24 8M0 20Q6 14 12 20T24 20" ${S}/>`,
-  cross: `<path d="M6 2V10M2 6H10M18 14V22M14 18H22" ${S}/>`,
-  diag: `<path d="M0 24L24 0M-6 6L6 -6M18 30L30 18" ${S}/>`,
-  rings: `<circle cx="12" cy="12" r="6" ${S}/>`,
-  zigzag: `<path d="M0 8L6 2L12 8L18 2L24 8M0 20L6 14L12 20L18 14L24 20" ${S}/>`,
-  grid: `<path d="M0 12H24M12 0V24" ${S}/>`,
-  none: '',
-  vstripes: `<path d="M6 0V24M18 0V24" ${S}/>`,
-  antidiag: `<path d="M0 0L24 24M18 -6L30 6M-6 18L6 30" ${S}/>`,
-  squares: `<rect x="7" y="7" width="10" height="10" rx="1.5" ${S}/>`,
-  bigdot: '<circle cx="12" cy="12" r="4.5" fill="#4a4a4a" fill-opacity="0.24"/>',
-  dashes: `<path d="M3 6H9M15 18H21" ${S}/>`,
-  triangles: `<path d="M12 6L18 17H6Z" ${S} stroke-linejoin="round"/>`,
 };
 
 export function createBoard(svgEl, game, opts = {}) {
