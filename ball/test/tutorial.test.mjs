@@ -113,6 +113,37 @@ test('Fehlwurf: Hand zeigt nach dem Wurf wieder auf einen falschen Spiegel', asy
   assert.equal(hint(tut[2], game.ori).mirror, 1);
 });
 
+// main.js sperrt bei onDemo(true) alle Eingaben ausser 🏠 (Knöpfe disabled, Brett .locked)
+test('Schritt 0: onDemo sperrt von Anfang bis Ende der Vorführung', async () => {
+  const { game, board, log, opts } = setup(0);
+  const calls = [];
+  startTutorial(board, game, 0, { ...opts, onDemo: (b) => calls.push([b, log.length]) });
+  assert.deepEqual(calls, [[true, 0]]); // gesperrt vor dem ersten Wurf
+  await sleep(60);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1][0], false);
+  assert.ok(calls[1][1] >= 3, 'erst nach beiden Würfen und dem Jubel frei');
+  assert.deepEqual(game.ori, tut[0].start);
+});
+
+test('Schritt 0: stop() mitten in der Demo gibt sofort frei, nur einmal', async () => {
+  const { game, board, opts } = setup(0);
+  const calls = [];
+  const t = startTutorial(board, game, 0, { ...opts, speed: 1, onDemo: (b) => calls.push(b) });
+  await sleep(10);
+  t.stop();
+  assert.deepEqual(calls, [true, false]);
+  await sleep(50);
+  assert.deepEqual(calls, [true, false]);
+});
+
+test('Schritte 1 und 2: keine Sperre', () => {
+  const { game, board, opts } = setup(1);
+  const calls = [];
+  startTutorial(board, game, 1, { ...opts, onDemo: (b) => calls.push(b) }).stop();
+  assert.deepEqual(calls, []);
+});
+
 test('stop() mitten in der Demo: Brett wieder auf Start, Stapel leer', async () => {
   const { game, board, opts } = setup(0);
   const t = startTutorial(board, game, 0, { ...opts, speed: 1 });

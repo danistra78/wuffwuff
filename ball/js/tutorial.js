@@ -3,14 +3,17 @@
 // Schritte 1 und 2: Hand auf dem ersten falschen Spiegel (aus hint()), nach dem Kippen auf ▶.
 import { hint } from './solver.js';
 
-// opts.throwButton: DOM-Knopf ▶ (liegt in main.js); opts.bark: Hund bellt; opts.onDone: Rätsel gelöst
+// opts.throwButton: DOM-Knopf ▶ (liegt in main.js); opts.onDemo(busy): Vorführung läuft (true) bzw. vorbei (false)
 // opts.speed: Zeitfaktor (Standard 1, bei reduzierter Bewegung 0.3)
+// opts.bark, opts.onDone (Hund bellt, Rätsel gelöst): nur die Tests nutzen sie, main.js erkennt den Sieg selbst
 export function startTutorial(board, game, step, opts = {}) {
   const { throwButton } = opts;
   const reduced = opts.reduced ?? globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const speed = opts.speed ?? (reduced ? 0.3 : 1);
   let stopped = false;
   let demoing = false; // eigene Änderungen der Vorführung sind keine Eingabe des Kindes
+  let busy = false; // Sperre gemeldet: genau ein onDemo(false) je onDemo(true)
+  const setBusy = (b) => { if (busy !== b) { busy = b; opts.onDemo?.(b); } };
   let finger = null;
   let wake = null;
 
@@ -54,6 +57,7 @@ export function startTutorial(board, game, step, opts = {}) {
 
   async function demo() {
     demoing = true;
+    setBusy(true);
     try {
       // Spiegel und Zielwert kommen aus hint(), nicht fest verdrahtet
       const h = hint(game.puzzle, game.ori);
@@ -79,6 +83,7 @@ export function startTutorial(board, game, step, opts = {}) {
       game.undoStack = [];
       game.redoStack = [];
       demoing = false;
+      setBusy(false);
     }
     if (!stopped) point();
   }
@@ -98,6 +103,7 @@ export function startTutorial(board, game, step, opts = {}) {
     throwButton?.removeEventListener('click', onTap);
     hideThrowFinger();
     wake?.();
+    setBusy(false); // sofort frei, nicht erst nach dem nächsten Warten der Vorführung
   }
 
   if (step === 0) demo();

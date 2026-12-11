@@ -1,7 +1,7 @@
 // SVG-Brett von Ball: Darstellung, Tippen auf Spiegel, Flug-Animation. Spielzustand liegt im Game.
 // Koordinaten: viewBox (n+1)*CELL im Quadrat, Gitter ab CELL/2; der Rand-Ring (halbe Feldbreite) trägt die Werfer.
 import { PALETTE, PATTERNS, PATTERN_SVG } from '../../shared/palette.js';
-import { entry } from './rules.js';
+import { entry, DR, DC } from './rules.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const CELL = 100;
@@ -16,11 +16,6 @@ const SHORT_MS = 150; // Endanimation nach Überspringen
 const QUIET_MS = 350; // nach Überspringen kein Kippen (Doppeltippen)
 // Strichart je Ball (Rot-Grün-Schwäche); Lücken grösser als die Strichbreite, sonst laufen runde Enden zusammen
 const DASHES = ['none', '30 26', '1 30', '44 24 1 24', '12 26', '70 28'];
-// Spiegel lenken ab wie in rules.js: '/' bzw. '\' je Richtung
-const SLASH = [3, 2, 1, 0];
-const BACKSLASH = [1, 0, 3, 2];
-const DR = [0, 1, 0, -1];
-const DC = [1, 0, -1, 0];
 
 const el = (name, attrs = {}, parent) => {
   const e = document.createElementNS(NS, name);
@@ -142,12 +137,7 @@ export function createBoard(svgEl, game, opts = {}) {
     const pts = [pos(s.r, s.c), ...f.cells.map(center)];
     if (f.end === 'out') {
       const last = f.cells[f.cells.length - 1];
-      const prev = f.cells.length > 1 ? f.cells[f.cells.length - 2] : null;
-      const lr = Math.floor(last / n), lc = last % n;
-      let d = prev === null ? s.d : DR.findIndex((dr, i) => dr === lr - Math.floor(prev / n) && DC[i] === lc - (prev % n));
-      const j = mirrors.indexOf(last);
-      if (j >= 0) d = (game.ori[j] === 0 ? SLASH : BACKSLASH)[d];
-      pts.push(pos(lr + DR[d], lc + DC[d]));
+      pts.push(pos(Math.floor(last / n) + DR[f.d], last % n + DC[f.d]));
     }
     return pts;
   }

@@ -79,7 +79,9 @@ test('7.json: Tiefe 0 und ≥ 1 abwechselnd, ~60 % Tiefe ≥ 1', () => {
   // pickPuzzle (shared/progress.js) zieht in Abschnitt 3 (10 Rätsel) pool[round(i * 0.7*(len-1)/9)]
   const picked = Array.from({ length: 10 }, (_, i) => list[Math.round(i * 0.7 * (list.length - 1) / 9)]);
   assert.ok(picked.filter((p) => p.depth >= 1).length >= 4);
-  for (let i = 1; i < 32; i++) assert.notEqual(list[i].depth >= 1, list[i - 1].depth >= 1, `abwechselnd bei ${i}`);
+  // Wechsel nur so weit, wie die seltenere Sorte reicht
+  const bound = 2 * Math.min(list.length - deep, deep);
+  for (let i = 1; i < bound; i++) assert.notEqual(list[i].depth >= 1, list[i - 1].depth >= 1, `abwechselnd bei ${i}`);
 });
 
 test('tutorial: Rätsel 1 hat 1 Spiegel, Startstellung schickt den Ball in einen Busch', () => {

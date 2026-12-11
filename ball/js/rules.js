@@ -1,10 +1,11 @@
 // Regeln: Zelle i = row*n + col; Richtung d: 0 rechts, 1 runter, 2 links, 3 hoch.
 // Spiegelstellung: 0 = '/', 1 = '\'. Rein funktional, ohne DOM.
 
-const DR = [0, 1, 0, -1];
-const DC = [1, 0, -1, 0];
-const SLASH = [3, 2, 1, 0];
-const BACKSLASH = [1, 0, 3, 2];
+// Schritt je Richtung und Ablenkung an '/' bzw. '\' (auch für board.js und generator.js)
+export const DR = [0, 1, 0, -1];
+export const DC = [1, 0, -1, 0];
+export const SLASH = [3, 2, 1, 0];
+export const BACKSLASH = [1, 0, 3, 2];
 
 // Startpunkt des Werfers ausserhalb des Gitters, mit Wurfrichtung
 export function entry(n, ball) {
@@ -16,12 +17,13 @@ export function entry(n, ball) {
 }
 
 // Flug von Ball k. ori[j] = 0, 1 oder null (offen, nur für den Löser).
-// end: 'dog' | 'wrongDog' | 'bush' | 'out' | 'open'; at = Zelle von Doggy/Busch; mirror = Index des offenen Spiegels.
+// end: 'dog' | 'wrongDog' | 'bush' | 'out' | 'open'; at = Zelle von Doggy/Busch; mirror = Index des offenen Spiegels;
+// d = letzte Flugrichtung (bei 'out' die, mit der der Ball das Gitter verlässt).
 export function fly(puzzle, ori, k, maxSteps = 4 * puzzle.n * puzzle.n) {
   const { n, balls, mirrors, bushes } = puzzle;
   let { r, c, d } = entry(n, balls[k]);
   const cells = [];
-  const done = (end, at = null, mirror = null) => ({ cells, end, at, mirror });
+  const done = (end, at = null, mirror = null) => ({ cells, end, at, mirror, d });
   for (let step = 0; step < maxSteps; step++) {
     r += DR[d];
     c += DC[d];

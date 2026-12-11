@@ -22,7 +22,7 @@ document.getElementById('hint').addEventListener('click', () => {
   if (!game.throwing) board?.showHint(hint(game.puzzle, game.ori));
 });
 document.getElementById('home').addEventListener('click', () => {
-  board.destroy();
+  board?.destroy();
   board = null;
   window.board = null;
   document.title = 'home';

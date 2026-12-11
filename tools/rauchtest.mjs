@@ -179,16 +179,20 @@ async function runBall(browser, devices, base, name) {
       await page.tap('#play');
       await page.waitForSelector('#game:not([hidden]) #board .cell', { timeout: 5000 });
     });
+    await check('Übung: Vorführung sperrt ▶ und Brett', async () => {
+      const locked = await page.evaluate(() => document.getElementById('throw').disabled && document.getElementById('board').classList.contains('locked'));
+      if (!locked) throw new Error('Eingaben während der Vorführung offen');
+      // Vorführung vorbei: ▶ wieder frei, Brett nimmt Tippen an (Stellung ist dann wieder der Start)
+      await page.waitForFunction(() => !document.getElementById('throw').disabled && !document.getElementById('board').classList.contains('locked'), null, { timeout: 15000 });
+    });
     await check('Spiegel antippen ändert den Spielstand', async () => {
-      // Die Übung spielt zuerst eine Vorführung, in der Tippen nichts bewirkt: so lange alle freien Felder antippen
+      // Jedes Feld einmal antippen: nur ein Spiegel ändert die Stellung, die Vorführung ist schon vorbei
       const before = await ori();
       const cells = page.locator('#board .cell:not(.dog)');
-      for (let t = Date.now(); Date.now() - t < 15000 && (await ori()) === before;) {
-        for (let i = 0, c = await cells.count(); i < c && (await ori()) === before; i++) {
-          const box = await cells.nth(i).boundingBox();
-          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-          await page.waitForTimeout(100);
-        }
+      for (let i = 0, c = await cells.count(); i < c && (await ori()) === before; i++) {
+        const box = await cells.nth(i).boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await page.waitForTimeout(100);
       }
       if ((await ori()) === before) throw new Error('keine Änderung');
     });

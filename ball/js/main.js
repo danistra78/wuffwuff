@@ -39,8 +39,10 @@ function endTutorial() {
 function maybeTutorial() {
   endTutorial();
   if (playing && !solved && CURVE[save.section].tutorial && save.index < 3) {
-    // Den Sieg erkennt der Wurf-Knopf (onThrow), auch einen der Vorführung nicht
-    stopTutorial = startTutorial(board, game, save.index, { throwButton: $('throw') });
+    // Den Sieg erkennt der Wurf-Knopf (onThrow), auch einen der Vorführung nicht.
+    // Während der Vorführung bleibt nur 🏠 aktiv: Knöpfe gesperrt, Brett nimmt kein Tippen an
+    const onDemo = (busy) => { setBusy(busy); $('board').classList.toggle('locked', busy); };
+    stopTutorial = startTutorial(board, game, save.index, { throwButton: $('throw'), onDemo });
   }
 }
 
@@ -69,9 +71,9 @@ function persist() {
 
 // Punkte: Fortschritt im Abschnitt; endlos (9x9 oder Höchstgrösse erreicht) zeigt je 5 Rätsel
 function renderDots() {
-  const { count } = CURVE[save.section];
-  const endless = count === Infinity || save.index >= count;
-  const total = endless ? 5 : count;
+  const size = CURVE[save.section].count;
+  const endless = size === Infinity || save.index >= size;
+  const total = endless ? 5 : size;
   const filled = endless ? save.index % 5 : save.index;
   const dots = $('dots');
   dots.replaceChildren();
@@ -312,7 +314,7 @@ async function init() {
     setupRestart();
     $('info').addEventListener('click', () => openInfo({ texts: TEXTS }));
     $('play').addEventListener('click', startPlaying);
-    $('throw').addEventListener('click', onThrow);
+    $('throw').addEventListener('click', () => onThrow().catch(showFailure));
     $('next').addEventListener('click', () => {
       try { nextPuzzle(); } catch (e) { showFailure(e); }
     });

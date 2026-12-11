@@ -1,12 +1,7 @@
 // Rätsel erzeugen und umformen. Zelle i = row*n + col; Richtung d: 0 rechts, 1 runter, 2 links, 3 hoch.
 // generate() läuft nur im Werkzeug (ball/tools/generate.mjs); transform() und canonical() braucht auch das Spiel.
-import { entry, isSolved, fly } from './rules.js';
+import { entry, isSolved, fly, DR, DC, SLASH, BACKSLASH } from './rules.js';
 import { countSolutions, solveLogic } from './solver.js';
-
-const DR = [0, 1, 0, -1];
-const DC = [1, 0, -1, 0];
-const SLASH = [3, 2, 1, 0];
-const BACKSLASH = [1, 0, 3, 2];
 
 // Punkt (r, c) und Richtung d nach Drehung (t & 3 mal 90°) und Spiegelung (t >> 2); gilt auch ausserhalb des Gitters
 function mapPoint(n, r, c, d, t) {

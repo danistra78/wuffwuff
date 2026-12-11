@@ -57,6 +57,7 @@ test('Rand: Ball verlässt das Gitter neben einem anderen Werfer, zählt als out
   assert.equal(f.end, 'out');
   assert.equal(f.at, null);
   assert.deepEqual(f.cells.slice(-1), [2]);
+  assert.equal(f.d, 3); // letzte Flugrichtung: hoch hinaus
 });
 
 test('offener Spiegel: open mit Index des ersten offenen Spiegels', () => {
