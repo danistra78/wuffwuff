@@ -3,22 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="WuffWuff: Logikrätsel mit Hunden für Kinder ab etwa 6 Jahren, spielbar ohne Lesen, gratis, ohne Werbung, auch offline.">
+<meta name="theme-color" content="#f2efff">
 <link rel="canonical" href="https://wuffwuff.online/">
 <title>WuffWuff 汪汪 – Logikrätsel für Kinder</title>
 <link rel="icon" href="wuffwuff/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="wuffwuff/icons/icon-180.png">
 <link rel="stylesheet" href="start.css">
 <script src="start.js"></script>
 </head>
 <body>
-<!-- Übersicht: ein Bild-Knopf pro Spiel; jedes Spiel ist eine eigene App in seinem Ordner -->
-<a href="wuffwuff/"><img src="wuffwuff/icons/icon-512.png" alt="WuffWuff"></a>
-<a href="napf/"><img src="napf/icons/icon-512.png" alt="Napf"></a>
-<!-- Kleiner Text für Eltern (und Suchmaschinen); Kinder brauchen ihn nicht -->
-<footer>
-<p>WuffWuff: Logikrätsel mit Hunden für Kinder ab etwa 6 Jahren. Spielbar ohne Lesen, gratis, ohne Werbung, auch offline.</p>
-<p lang="en">Logic puzzles with dogs for children aged about 6 and up. No reading needed, free, no ads, works offline.</p>
+<!-- Oben: ein Bild-Knopf pro Spiel, damit Kinder ohne Lesen starten; darunter Text für Eltern (und Suchmaschinen) -->
+<header class="hero" id="top">
+  <nav class="bar"><a href="#eltern">Für Eltern</a></nav>
+  <h1 class="headline"><span class="visually-hidden">WuffWuff</span><span class="tiles" aria-hidden="true"><span class="word"><b class="p-dots">W</b><b class="p-stripes">U</b><b class="p-checks">F</b><b class="p-diag">F</b></span> <span class="word"><b class="p-grid">W</b><b class="p-rings">U</b><b class="p-dots">F</b><b class="p-stripes">F</b></span></span></h1>
+  <p class="lead">Logikrätsel mit Hunden. Für Kinder ab 6 Jahren und für Erwachsene, die gern knobeln.</p>
+  <ul class="games">
+    <li><a class="game" href="wuffwuff/"><img src="wuffwuff/icons/icon-512.png" alt="" width="512" height="512"><span>WuffWuff</span></a></li>
+    <li><a class="game" href="napf/"><img src="napf/icons/icon-512.png" alt="" width="512" height="512"><span>Napf</span></a></li>
+    <li><a class="game" href="ball/"><img src="ball/icons/icon-512.png" alt="" width="512" height="512"><span>Ball</span></a></li>
+  </ul>
+</header>
+
+<main>
+  <section class="chapter" aria-labelledby="raetsel">
+    <div class="wrap">
+      <h2 id="raetsel">Drei Rätsel</h2>
+      <p class="intro">Jedes Rätsel beginnt mit einer kurzen Übung, die zeigt, wie es geht. Danach wachsen die Gitter langsam, und 💡 hilft, wenn es klemmt.</p>
+      <ul class="cards">
+        <li class="card card-wuff">
+          <img src="img/wuffwuff.webp" width="960" height="960" loading="lazy" alt="Ein 6×6-Spielbrett mit farbigen, gemusterten Feldern, Doggys und Pfoten.">
+          <div class="card-text">
+            <h3>WuffWuff</h3>
+            <p class="art">Doggys verteilen</p>
+            <p>In jeder Zeile, jeder Spalte und jedem Farbfeld sitzt genau ein 🐶. Zwei Doggys berühren sich nie, auch nicht schräg. Mit 🐾 markierst du Felder, auf denen sicher keiner sitzt.</p>
+            <p>Von 4×4 bis 12×12, danach endlos.</p>
+            <a class="button" href="wuffwuff/">WuffWuff spielen</a>
+          </div>
+        </li>
+        <li class="card card-napf">
+          <img src="img/napf.webp" width="960" height="960" loading="lazy" alt="Ein 6×6-Spielbrett mit farbigen Hunden und Näpfen, zwei Wege sind schon gezogen.">
+          <div class="card-text">
+            <h3>Napf</h3>
+            <p class="art">Wege ziehen</p>
+            <p>Jeder Hund will zu seinem Napf in der gleichen Farbe. Zieh mit dem Finger einen Weg dorthin. Wege laufen gerade und kreuzen sich nie.</p>
+            <p>Von 4×4 bis 9×9, danach endlos.</p>
+            <a class="button" href="napf/">Napf spielen</a>
+          </div>
+        </li>
+        <li class="card card-ball">
+          <img src="img/ball.webp" width="960" height="960" loading="lazy" alt="Ein 6×6-Spielbrett mit Spiegeln, Büschen, farbigen Hunden und Bällen.">
+          <div class="card-text">
+            <h3>Ball</h3>
+            <p class="art">Spiegel drehen</p>
+            <p>Jeder Ball soll zu seinem Hund fliegen. Dreh die Spiegel mit dem Finger, bis der Weg stimmt, und wirf dann den Ball. Büsche sind im Weg.</p>
+            <p>Von 4×4 bis 9×9, danach endlos.</p>
+            <a class="button" href="ball/">Ball spielen</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter parents" id="eltern" aria-labelledby="eltern-titel">
+    <div class="wrap parents-grid">
+      <div>
+        <h2 id="eltern-titel">Für Eltern</h2>
+        <p class="intro">Ein privates Hobbyprojekt, gratis und ohne Hintergedanken.</p>
+      </div>
+      <ul class="promises">
+        <li><strong>Ohne Lesen.</strong> Die Regeln zeigt eine kurze Übung mit Animation, nicht ein Text.</li>
+        <li><strong>Muster zu Farben.</strong> Jede Farbe hat ihr eigenes Muster, damit es auch bei Rot-Grün-Schwäche geht.</li>
+        <li><strong>Keine Werbung, keine Käufe, kein Konto.</strong> Ihr Kind spielt sofort los.</li>
+        <li><strong>Kein Tracking.</strong> Keine Cookies, keine Analyse-Werkzeuge. Gezählt wird nur anonym, wie oft gespielt wird: Datum und Ereignis, keine IP-Adresse.</li>
+        <li><strong>Der Spielstand bleibt auf dem Gerät.</strong> Jedes Spiel hat seinen eigenen. Das Elternmenü öffnet sich, wenn Sie ⚙️ eine Sekunde halten.</li>
+        <li><strong>Fürs iPad gemacht.</strong> Läuft im Browser auf Tablet, Handy und Computer. In Safari über Teilen → «Zum Home-Bildschirm» installieren, dann auch offline.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p lang="en">Logic puzzles with dogs for children aged about 6 and up. No reading needed, free, no ads, works offline.</p>
+    <p class="legal"><span>© 2026 WuffWuff</span> <a href="https://github.com/danistra78/wuffwuff">Quellcode (GPL 3.0)</a> <a href="#top">Nach oben</a></p>
+  </div>
+  <p class="footer-name" aria-hidden="true">WuffWuff</p>
 </footer>
 </body>
 </html>

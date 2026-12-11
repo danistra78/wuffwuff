@@ -1,10 +1,11 @@
 // Wurzel-Service-Worker (Scope "/"): hält nur die Übersicht offline bereit.
 // Bis Version 28 lag WuffWuff in der Wurzel; dessen alte Caches (doggy-v…) und ältere start-v… werden hier gelöscht.
-// Alles unter wuffwuff/ und napf/ gehört dem Spiel-SW; hier nur die eigenen Übersichtssymbole.
+// Alles unter wuffwuff/, napf/ und ball/ gehört dem Spiel-SW; hier nur die eigenen Übersichtssymbole.
 // Netz zuerst, damit installierte Symbole Änderungen bekommen; offline der Cache.
 const CACHE = 'start-v4';
-const FILES = ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png'];
-const GAMES = ['wuffwuff/', 'napf/'].map((g) => new URL(g, self.registration.scope).pathname);
+const FILES = ['./', './index.html', './start.css', './start.js', './shared/fonts/fredoka.woff2', './img/wuffwuff.webp', './img/napf.webp', './img/ball.webp',
+  './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png', './ball/icons/icon-512.png'];
+const GAMES = ['wuffwuff/', 'napf/', 'ball/'].map((g) => new URL(g, self.registration.scope).pathname);
 const inGame = (p) => GAMES.some((g) => p === g.slice(0, -1) || p.startsWith(g));
 const OWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).pathname));
 
@@ -15,15 +16,19 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys()
-    .then((keys) => Promise.all(keys
-      .filter((k) => k.startsWith('doggy-v') || (k.startsWith('start-v') && k !== CACHE))
-      .map((k) => caches.delete(k))))
-    .then(() => self.clients.claim())
-    // Fenster, die noch die alte Startseite zeigen, neu laden. Nicht in waitUntil warten:
+    .then((keys) => {
+      const old = keys.filter((k) => k.startsWith('doggy-v') || (k.startsWith('start-v') && k !== CACHE));
+      return Promise.all(old.map((k) => caches.delete(k))).then(() => old.some((k) => k.startsWith('doggy-v')));
+    })
+    .then((moved) => self.clients.claim().then(() => moved))
+    // Nur beim Umzug vom alten Spiel in der Wurzel (doggy-v… gelöscht): Fenster mit der alten
+    // Startseite neu laden. Sonst nie, weil navigate() eine laufende Navigation ins Spiel abbricht
+    // (Kind tippt beim ersten Besuch sofort auf ein Spiel). Nicht in waitUntil warten:
     // navigate() endet erst nach der Navigation, deren fetch-Event diesen SW erst nach
     // der Aktivierung erreicht (Deadlock). Fenster im Spiel nicht neu laden; ein Fehler
     // bei einem Fenster stoppt die anderen nicht.
-    .then(() => {
+    .then((moved) => {
+      if (!moved) return;
       self.clients.matchAll({ type: 'window' }).then((list) => {
         for (const c of list) {
           const p = new URL(c.url).pathname;

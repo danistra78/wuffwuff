@@ -14,6 +14,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SHOTS = join(ROOT, 'rauchtest-bilder');
 const SAVE_KEY = 'doggyBattle.v1'; // Spielstand-Schlüssel (wuffwuff/js/progress.js)
 const NAPF_KEY = 'napf.v1'; // Spielstand-Schlüssel (napf/js/progress.js)
+const BALL_KEY = 'ball.v1'; // Spielstand-Schlüssel (ball/js/progress.js)
 const DEVICES = ['iPhone 15', 'iPad Pro 11 landscape'];
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -39,7 +40,8 @@ function serveLocal() {
     if (path === '/zaehler.php') return res.writeHead(204).end();
     try {
       if (path.split('/').some((p) => p.startsWith('.'))) throw new Error('versteckt');
-      res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(readFileSync(join(ROOT, path)));
+      const body = readFileSync(join(ROOT, path)); // zuerst lesen: bei Fehler ist noch kein Header gesendet
+      res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body);
     } catch { res.writeHead(404).end(); }
   });
   return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(srv)));
@@ -148,6 +150,59 @@ async function runNapf(browser, devices, base, name) {
   return fails;
 }
 
+// Ball: ein Spiegel wird angetippt und dreht sich, der Spielstand ändert sich
+async function runBall(browser, devices, base, name) {
+  const fails = [];
+  const ctx = await browser.newContext({ ...devices[name] });
+  const page = await ctx.newPage();
+  const { host } = new URL(base);
+  page.on('console', (m) => { if (m.type() === 'error') fails.push(`Konsole: ${m.text()}`); });
+  page.on('pageerror', (e) => fails.push(`Seitenfehler: ${e.message}`));
+  page.on('request', (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.host !== host) fails.push(`fremder Host: ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400) fails.push(`HTTP ${r.status()}: ${r.url()}`); });
+  const check = async (label, fn) => { try { await fn(); } catch (e) { fails.push(`${label}: ${e.message.split('\n')[0]}`); } };
+  const ori = () => page.evaluate((k) => JSON.stringify(JSON.parse(localStorage.getItem(k))?.current?.ori), BALL_KEY);
+
+  try {
+    await check('Ball lädt', async () => {
+      await page.goto(base + '/ball/', { waitUntil: 'load' });
+      await page.waitForSelector('#start:not([hidden])', { timeout: 10000 });
+    });
+    await check('Ball Service Worker', async () => {
+      const scope = await page.evaluate(() => Promise.race([
+        navigator.serviceWorker.ready.then((r) => r.scope),
+        new Promise((_, no) => setTimeout(() => no(new Error('nicht bereit nach 10 s')), 10000)),
+      ]));
+      if (!scope.endsWith('/ball/')) throw new Error(`Scope ${scope}`);
+    });
+    await check('Ball startet (▶️ antippen)', async () => {
+      await page.tap('#play');
+      await page.waitForSelector('#game:not([hidden]) #board .cell', { timeout: 5000 });
+    });
+    await check('Übung: Vorführung sperrt ▶ und Brett', async () => {
+      const locked = await page.evaluate(() => document.getElementById('throw').disabled && document.getElementById('board').classList.contains('locked'));
+      if (!locked) throw new Error('Eingaben während der Vorführung offen');
+      // Vorführung vorbei: ▶ wieder frei, Brett nimmt Tippen an (Stellung ist dann wieder der Start)
+      await page.waitForFunction(() => !document.getElementById('throw').disabled && !document.getElementById('board').classList.contains('locked'), null, { timeout: 15000 });
+    });
+    await check('Spiegel antippen ändert den Spielstand', async () => {
+      // Jedes Feld einmal antippen: nur ein Spiegel ändert die Stellung, die Vorführung ist schon vorbei
+      const before = await ori();
+      const cells = page.locator('#board .cell:not(.dog)');
+      for (let i = 0, c = await cells.count(); i < c && (await ori()) === before; i++) {
+        const box = await cells.nth(i).boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await page.waitForTimeout(100);
+      }
+      if ((await ori()) === before) throw new Error('keine Änderung');
+    });
+    await page.screenshot({ path: join(SHOTS, `ball-${name.replace(/\W+/g, '-')}.png`) });
+  } finally {
+    await ctx.close();
+  }
+  return fails;
+}
+
 const { chromium, devices } = await loadPlaywright();
 const arg = process.argv[2];
 const srv = arg ? null : await serveLocal();
@@ -157,7 +212,7 @@ const browser = await chromium.launch();
 let failed = 0;
 try {
   for (const name of DEVICES) {
-    for (const [label, fn] of [['WuffWuff', run], ['Napf', runNapf]]) {
+    for (const [label, fn] of [['WuffWuff', run], ['Napf', runNapf], ['Ball', runBall]]) {
       const fails = await fn(browser, devices, base, name);
       failed += fails.length;
       console.log(fails.length ? `✗ ${label} ${name}\n  - ${fails.join('\n  - ')}` : `✓ ${label} ${name}`);

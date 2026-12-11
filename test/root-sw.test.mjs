@@ -57,10 +57,21 @@ test('activate meldet sich nicht ab', async () => {
   assert.equal(spy.unregister, 0);
 });
 
-test('activate lädt offene Fenster neu', async () => {
+// Store mit altem Cache aus der Zeit, als WuffWuff in der Wurzel lag
+const moved = () => new Map([['doggy-v28', new Map()]]);
+
+test('activate ohne Umzug lädt kein Fenster neu (bricht sonst die Navigation ins Spiel ab)', async () => {
+  const seen = [];
+  const clients = [{ url: ORIGIN, navigate: async (u) => seen.push(u) }];
+  await fire(load(new Map([['start-v3', new Map()]]), clients).listeners.activate, {});
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(seen, []);
+});
+
+test('activate lädt nach dem Umzug (doggy-v gelöscht) offene Fenster neu', async () => {
   const seen = [];
   const clients = [{ url: ORIGIN, navigate: async (u) => seen.push(u) }, { url: ORIGIN + 'index.html', navigate: async (u) => seen.push(u) }];
-  await fire(load(new Map(), clients).listeners.activate, {});
+  await fire(load(moved(), clients).listeners.activate, {});
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(seen, [ORIGIN, ORIGIN + 'index.html']);
 });
@@ -78,10 +89,11 @@ test('fetch unter /wuffwuff/ wird nicht beantwortet', async () => {
   assert.notEqual(e.responded, true);
 });
 
-test('install legt genau die sechs Dateien ab und ruft skipWaiting', async () => {
+test('install legt genau die Übersichtsdateien ab und ruft skipWaiting', async () => {
   const { listeners, spy } = load(new Map());
   await fire(listeners.install, {});
-  assert.deepEqual([...spy.added].map((r) => r.url), ['./', './index.html', './start.css', './start.js', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png']);
+  assert.deepEqual([...spy.added].map((r) => r.url), ['./', './index.html', './start.css', './start.js', './shared/fonts/fredoka.woff2',
+    './img/wuffwuff.webp', './img/napf.webp', './img/ball.webp', './wuffwuff/icons/icon-512.png', './napf/icons/icon-512.png', './ball/icons/icon-512.png']);
   assert.ok([...spy.added].every((r) => r.init && r.init.cache === 'reload'));
   assert.equal(spy.skipped, 1);
 });
@@ -142,7 +154,7 @@ test('activate navigiert keine Fenster unter /wuffwuff/ und übersteht Fehler', 
     { url: ORIGIN + 'index.html', navigate: async (u) => seen.push(u) },
     { url: ORIGIN + 'start.js' },
   ];
-  await fire(load(new Map(), clients).listeners.activate, {});
+  await fire(load(moved(), clients).listeners.activate, {});
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(seen, [ORIGIN + 'index.html']);
 });
@@ -154,7 +166,7 @@ test('activate navigiert keine Fenster unter /napf/', async () => {
     { url: ORIGIN + 'napf/index.html', navigate: async (u) => seen.push(u) },
     { url: ORIGIN + 'index.html', navigate: async (u) => seen.push(u) },
   ];
-  await fire(load(new Map(), clients).listeners.activate, {});
+  await fire(load(moved(), clients).listeners.activate, {});
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(seen, [ORIGIN + 'index.html']);
 });
@@ -174,10 +186,37 @@ test('Overview-Icon unter /napf/ kommt offline aus dem Wurzel-Cache', async () =
   assert.equal(await fire(load(store).listeners.fetch, { request: { url, method: 'GET' } }), 'icon');
 });
 
+test('activate navigiert keine Fenster unter /ball/', async () => {
+  const seen = [];
+  const clients = [
+    { url: ORIGIN + 'ball/', navigate: async (u) => seen.push(u) },
+    { url: ORIGIN + 'ball/index.html', navigate: async (u) => seen.push(u) },
+    { url: ORIGIN + 'index.html', navigate: async (u) => seen.push(u) },
+  ];
+  await fire(load(moved(), clients).listeners.activate, {});
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(seen, [ORIGIN + 'index.html']);
+});
+
+test('Navigation unter /ball/ und /ball ohne Schrägstrich wird nicht beantwortet', async () => {
+  for (const u of ['ball/', 'ball', 'ball/index.html']) {
+    const store = new Map([['start-v4', new Map([[ORIGIN + u, 'falsch']])]]);
+    const e = { request: { url: ORIGIN + u, method: 'GET', mode: 'navigate' } };
+    await fire(load(store).listeners.fetch, e);
+    assert.notEqual(e.responded, true, u);
+  }
+});
+
+test('Overview-Icon unter /ball/ kommt offline aus dem Wurzel-Cache', async () => {
+  const url = ORIGIN + 'ball/icons/icon-512.png';
+  const store = new Map([['start-v4', new Map([[url, 'icon']])]]);
+  assert.equal(await fire(load(store).listeners.fetch, { request: { url, method: 'GET' } }), 'icon');
+});
+
 test('activate wartet nicht auf navigate (sonst Deadlock bei der Aktivierung)', async () => {
   let called = 0;
   const clients = [{ url: ORIGIN, navigate: () => { called++; return new Promise(() => {}); } }];
-  const pending = fire(load(new Map(), clients).listeners.activate, {});
+  const pending = fire(load(moved(), clients).listeners.activate, {});
   const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('waitUntil hängt')), 200));
   await Promise.race([pending, timeout]);
   await new Promise((r) => setTimeout(r, 0));
