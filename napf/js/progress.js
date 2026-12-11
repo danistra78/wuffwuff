@@ -18,7 +18,7 @@ const progress = createProgress({
   key: KEY,
   version: 1,
   curve: CURVE,
-  defaultSettings: { sound: true, fillAll: false },
+  defaultSettings: { sound: true, fillAll: false, fillDemoSeen: false },
   transform,
   validCurrent: (c) => Array.isArray(c.paths),
 });

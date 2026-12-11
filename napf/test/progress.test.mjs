@@ -20,7 +20,7 @@ test('CURVE und Standard-Save', () => {
   assert.equal(CURVE[5].count, Infinity);
   assert.deepEqual(MAX_SIZES, [5, 6, 7, 8, 9]);
   const s = reset();
-  assert.deepEqual(s.settings, { sound: true, fillAll: false });
+  assert.deepEqual(s.settings, { sound: true, fillAll: false, fillDemoSeen: false });
   assert.equal(s.version, 1);
 });
 

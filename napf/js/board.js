@@ -144,6 +144,7 @@ export function createBoard(svgEl, game, opts = {}) {
 
   if (interactive) {
     svgEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (pid !== null) {
         if (!e.isPrimary) return;
         finish(); // verwaiste Geste (verpasstes pointerup) abschliessen
@@ -169,6 +170,7 @@ export function createBoard(svgEl, game, opts = {}) {
   const off = game.onChange(() => { if (!destroyed) render(); });
   function destroy() {
     destroyed = true;
+    finish(); // offenen Strich abschliessen, bevor die Listener weg sind
     ac.abort();
     off?.();
     clearTimeout(celebrateTimer);
