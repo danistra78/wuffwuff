@@ -1,5 +1,5 @@
 const APP = 'ball';
-const CACHE = 'ball-v6';
+const CACHE = 'ball-v7';
 const FILES = [
   './',
   './index.html',

@@ -170,7 +170,7 @@ export function createBoard(svgEl, game, opts = {}) {
   let flying = false;
   let skipped = false;
   let quietUntil = 0;
-  let raf = 0;
+  const rafs = [];
 
   // Endanimation eines Balls; der Ball verschwindet danach
   function finish(k, f, ballEl, inner, ms) {
@@ -195,38 +195,38 @@ export function createBoard(svgEl, game, opts = {}) {
     trailG.replaceChildren();
     clearHint();
     const segMs = 1000 / SPEED / (reduced ? 4 : 1);
-    try {
-      for (let k = 0; k < flights.length && !destroyed; k++) {
-        const f = flights[k];
-        const pts = route(k, f);
-        const ballEl = el('g', {}, ballG);
-        const inner = centered(el('g', {}, ballEl));
-        disc(inner, k, 0, 0, CELL * 0.2, 4);
-        const place = (p) => ballEl.setAttribute('transform', `translate(${p.x} ${p.y})`);
-        place(pts[0]);
-        const total = (pts.length - 1) * segMs;
-        if (!skipped) {
-          const t0 = performance.now();
-          const step = () => {
-            const t = Math.min((performance.now() - t0) / segMs, pts.length - 1);
-            const i = Math.min(Math.floor(t), pts.length - 2), u = t - i;
-            place({ x: pts[i].x + (pts[i + 1].x - pts[i].x) * u, y: pts[i].y + (pts[i + 1].y - pts[i].y) * u });
-            raf = requestAnimationFrame(step);
-          };
-          raf = requestAnimationFrame(step);
-          await sleep(total); // Timer statt rAF: läuft auch im Hintergrund zu Ende
-          cancelAnimationFrame(raf);
-        }
-        if (destroyed) break;
-        place(pts[pts.length - 1]);
-        const ms = skipped || reduced ? SHORT_MS : END_MS;
-        finish(k, f, ballEl, inner, ms);
-        if (!skipped) await sleep(ms);
-        showTrail(k, pts);
+    // Alle Bälle fliegen gleichzeitig los (Daniel 2026-12-11)
+    const flyOne = async (f, k) => {
+      const pts = route(k, f);
+      const ballEl = el('g', {}, ballG);
+      const inner = centered(el('g', {}, ballEl));
+      disc(inner, k, 0, 0, CELL * 0.2, 4);
+      const place = (p) => ballEl.setAttribute('transform', `translate(${p.x} ${p.y})`);
+      place(pts[0]);
+      if (!skipped) {
+        const t0 = performance.now();
+        const step = () => {
+          const t = Math.min((performance.now() - t0) / segMs, pts.length - 1);
+          const i = Math.min(Math.floor(t), pts.length - 2), u = t - i;
+          place({ x: pts[i].x + (pts[i + 1].x - pts[i].x) * u, y: pts[i].y + (pts[i + 1].y - pts[i].y) * u });
+          rafs[k] = requestAnimationFrame(step);
+        };
+        rafs[k] = requestAnimationFrame(step);
+        await sleep((pts.length - 1) * segMs); // Timer statt rAF: läuft auch im Hintergrund zu Ende
+        cancelAnimationFrame(rafs[k]);
       }
+      if (destroyed) return;
+      place(pts[pts.length - 1]);
+      const ms = skipped || reduced ? SHORT_MS : END_MS;
+      finish(k, f, ballEl, inner, ms);
+      if (!skipped) await sleep(ms);
+      showTrail(k, pts);
+    };
+    try {
+      await Promise.all(flights.map(flyOne));
       if (skipped) await sleep(SHORT_MS);
     } finally {
-      cancelAnimationFrame(raf);
+      rafs.forEach(cancelAnimationFrame);
       flying = false;
       if (!destroyed && !game.lastFlights) trailG.replaceChildren();
     }
@@ -328,7 +328,7 @@ export function createBoard(svgEl, game, opts = {}) {
     destroyed = true;
     ac.abort();
     off?.();
-    cancelAnimationFrame(raf);
+    rafs.forEach(cancelAnimationFrame);
     wakeAll();
     anims.forEach((a) => a.cancel());
     svgEl.classList.remove('board');
