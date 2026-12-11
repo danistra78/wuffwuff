@@ -119,11 +119,14 @@ function showSolved() {
   setTimeout(() => { if (solved) $('next').hidden = false; }, 900);
 }
 
+// Letzter gezählter Abschnitt: Sieg zurücknehmen und neu lösen zählt nicht doppelt
+let counted = null;
+
 function onSolved() {
   beforeSolve = save;
   const done = save.section;
   save = advance(save);
-  if (save.section !== done) count(`abschnitt-${done}`);
+  if (save.section !== done && counted !== done) { counted = done; count(`abschnitt-${done}`); }
   store(save);
   showSolved();
   board.celebrate();
@@ -133,7 +136,7 @@ function onSolved() {
 // Schalter «Alle Felder füllen» an: das volle Brett fehlt noch, der Sieg war zu früh
 function onUnsolved() {
   solved = false;
-  if (beforeSolve) save = { ...beforeSolve, current: game.toJSON() };
+  if (beforeSolve) save = { ...beforeSolve, settings: save.settings, current: game.toJSON() };
   beforeSolve = null;
   store(save);
   $('next').hidden = true;
