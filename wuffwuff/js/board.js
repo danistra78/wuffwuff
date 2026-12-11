@@ -93,6 +93,13 @@ export function createBoard(svgEl, game, opts = {}) {
     groups.push(g); texts.push(t); badges.push(b);
   }
 
+  // Tastatur-Auswahl: dicker Rahmen ums Feld, erst nach der ersten Taste sichtbar
+  const cursorEl = el('rect', { class: 'cursor', width: CELL - 4, height: CELL - 4, rx: TILE_R + 2, fill: 'none', stroke: LINE, 'stroke-width': 7, display: 'none', 'pointer-events': 'none' }, svgEl);
+  function setCursor(i) {
+    cursorEl.setAttribute('display', i < 0 ? 'none' : 'inline');
+    if (i >= 0) { cursorEl.setAttribute('x', (i % n) * CELL + 2); cursorEl.setAttribute('y', Math.floor(i / n) * CELL + 2); }
+  }
+
   // Overlay über allem (Rahmen, Symbole); render() fasst es nie an
   const overlay = el('g', { class: 'overlay', 'pointer-events': 'none' }, svgEl);
   const cellCenter = (i) => ({ x: (i % n) * CELL + CELL / 2, y: Math.floor(i / n) * CELL + CELL / 2 });
@@ -244,5 +251,5 @@ export function createBoard(svgEl, game, opts = {}) {
 
   game.onChange(() => { if (!destroyed) render(); });
   render();
-  return { render, wiggle, pulse, celebrate, destroy, cellCenter, overlay };
+  return { render, wiggle, pulse, celebrate, destroy, cellCenter, overlay, setCursor };
 }

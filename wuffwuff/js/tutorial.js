@@ -200,11 +200,14 @@ export function startTutorial(board, game, step, opts = {}) {
     at(end, free);
   }
 
-  return function stop() {
+  function stop() {
     if (stopped) return;
     stopped = true;
     unlisten?.();
     clearTimers();
     layer.remove();
-  };
+  }
+  // Taste während der Regel-Animation: überspringen wie ein Tipp; true = Taste verbraucht
+  stop.skip = () => { if (stopped || !catcher) return false; free(); return true; };
+  return stop;
 }
