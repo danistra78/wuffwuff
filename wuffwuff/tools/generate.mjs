@@ -7,7 +7,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { rng, generate, canonical } from '../js/generator.js';
 
 // [n, Anzahl, Datei, höchste erlaubte Solver-Stufe]
-const SIZES = [[4, 3, 'tutorial.json', 2], [5, 100], [6, 100], [7, 100], [8, 100], [9, 100], [10, 300], [11, 100], [12, 100]];
+const SIZES = [[4, 3, 'tutorial.json', 2], [5, 100], [6, 100], [7, 100], [8, 200], [9, 200], [10, 400], [11, 100], [12, 100]];
 const MAX_JOBS = 2_000_000;
 
 // Seed für Start k bei Grösse n
