@@ -1,0 +1,115 @@
+// Rauchtest im echten Browser (Chromium über Playwright), nicht Teil von `npm test`.
+// Lokal (statischer Server auf der Repo-Wurzel):  node tools/rauchtest.mjs
+// Gegen Sand oder Test:                         node tools/rauchtest.mjs https://wuffwuff-sand.hanwavel.ch
+// Playwright ist keine Abhängigkeit des Repos: es wird lokal oder global (npm install -g playwright) gesucht.
+// Ergebnis: Zusammenfassung, ein Screenshot pro Gerät in rauchtest-bilder/, Exit-Code 0 (ok) oder 1.
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const SHOTS = join(ROOT, 'rauchtest-bilder');
+const SAVE_KEY = 'doggyBattle.v1'; // Spielstand-Schlüssel (wuffwuff/js/progress.js)
+const DEVICES = ['iPhone 15', 'iPad Pro 11 landscape'];
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+  '.webmanifest': 'application/manifest+json', '.txt': 'text/plain',
+};
+
+async function loadPlaywright() {
+  try { return await import('playwright'); } catch { /* nicht lokal installiert */ }
+  try {
+    const root = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return createRequire(join(root, '/'))('playwright');
+  } catch {
+    console.error('Rauchtest: Playwright fehlt. Installieren mit «npm install -g playwright» und «playwright install chromium».');
+    process.exit(1);
+  }
+}
+
+// Wie auf dem Hosting: Repo-Wurzel = Website-Wurzel; zaehler.php (PHP) wird mit 204 beantwortet
+function serveLocal() {
+  const srv = createServer((req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/\/$/, '/index.html');
+    if (path === '/zaehler.php') return res.writeHead(204).end();
+    try {
+      if (path.split('/').some((p) => p.startsWith('.'))) throw new Error('versteckt');
+      res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(readFileSync(join(ROOT, path)));
+    } catch { res.writeHead(404).end(); }
+  });
+  return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(srv)));
+}
+
+async function run(browser, devices, base, name) {
+  const fails = [];
+  const ctx = await browser.newContext({ ...devices[name] });
+  const page = await ctx.newPage();
+  const { host } = new URL(base);
+  page.on('console', (m) => { if (m.type() === 'error') fails.push(`Konsole: ${m.text()}`); }); // auch CSP-Verstösse
+  page.on('pageerror', (e) => fails.push(`Seitenfehler: ${e.message}`));
+  page.on('request', (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.host !== host) fails.push(`fremder Host: ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400) fails.push(`HTTP ${r.status()}: ${r.url()}`); });
+  const check = async (label, fn) => { try { await fn(); } catch (e) { fails.push(`${label}: ${e.message.split('\n')[0]}`); } };
+  const cells = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k))?.current?.cells.join(''), SAVE_KEY);
+
+  try {
+    await check('Übersicht lädt', () => page.goto(base + '/', { waitUntil: 'load' }));
+    await check('Spiel lädt', async () => {
+      await page.goto(base + '/wuffwuff/', { waitUntil: 'load' });
+      await page.waitForSelector('#start:not([hidden])', { timeout: 10000 });
+    });
+    await check('Service Worker', async () => {
+      const scope = await page.evaluate(() => Promise.race([
+        navigator.serviceWorker.ready.then((r) => r.scope),
+        new Promise((_, no) => setTimeout(() => no(new Error('nicht bereit nach 10 s')), 10000)),
+      ]));
+      if (!scope.endsWith('/wuffwuff/')) throw new Error(`Scope ${scope}`);
+    });
+    await check('Spiel startet (▶️ antippen)', async () => {
+      await page.tap('#play');
+      await page.waitForSelector('#game:not([hidden]) #board .cell', { timeout: 5000 });
+    });
+    // Zuerst Tastatur: die erste Taste überspringt die Übungs-Animation, die einen Tipp schlucken würde
+    await check('Tastatur ändert den Spielstand', async () => {
+      const before = await cells();
+      for (const k of ['ArrowRight', 'ArrowRight', 'Space']) await page.keyboard.press(k);
+      if ((await cells()) === before) throw new Error('keine Änderung');
+    });
+    await check('Antippen ändert den Spielstand', async () => {
+      const before = await cells();
+      const box = await page.locator('#board').boundingBox();
+      await page.touchscreen.tap(box.x + box.width * 0.9, box.y + box.height * 0.9); // Feld unten rechts
+      await page.waitForTimeout(300);
+      if ((await cells()) === before) throw new Error('keine Änderung');
+    });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: join(SHOTS, `${name.replace(/\W+/g, '-')}.png`) });
+  } finally {
+    await ctx.close();
+  }
+  return fails;
+}
+
+const { chromium, devices } = await loadPlaywright();
+const arg = process.argv[2];
+const srv = arg ? null : await serveLocal();
+const base = (arg ?? `http://127.0.0.1:${srv.address().port}`).replace(/\/$/, '');
+mkdirSync(SHOTS, { recursive: true });
+const browser = await chromium.launch();
+let failed = 0;
+try {
+  for (const name of DEVICES) {
+    const fails = await run(browser, devices, base, name);
+    failed += fails.length;
+    console.log(fails.length ? `✗ ${name}\n  - ${fails.join('\n  - ')}` : `✓ ${name}`);
+  }
+} finally {
+  await browser.close();
+  srv?.close();
+}
+console.log(`Rauchtest gegen ${base}: ${failed ? `${failed} Fehler` : 'ok'} (Bilder: rauchtest-bilder/)`);
+process.exit(failed ? 1 : 0);
