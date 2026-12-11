@@ -49,6 +49,7 @@ dialog.menu::backdrop { background: rgba(59, 51, 102, 0.45); }
 .menu-body { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
 .menu-row input { width: 32px; height: 32px; accent-color: #7c6cff; }
+.menu-row select { min-height: 44px; font: inherit; }
 .menu-btn {
   min-height: 56px; border-radius: 28px; border: 2px solid #ddd8ff; background: #fff; color: var(--ink);
   font-size: 20px; padding: 0 20px; cursor: pointer; touch-action: manipulation;
