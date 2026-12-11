@@ -26,3 +26,6 @@ export const P6 = {
   start: [0],
   depth: 0,
 };
+
+// Wie P4, aber mit einem dritten Spiegel (14) abseits jedes Ballwegs: beide Stellungen lösen, also zwei Lösungen.
+export const P4U = { ...P4, id: '4-unused', mirrors: [5, 9, 14], solution: [1, 0, 0], start: [0, 0, 0] };
