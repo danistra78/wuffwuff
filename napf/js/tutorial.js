@@ -1,16 +1,22 @@
 // Übung ohne Text: Geister im Overlay zeigen die Regel, danach Hand 👆. Geister ändern game.paths nie.
 // Der erste Strich des Spielers (game.onChange) beendet die Übung; opts.onStart wird dann einmal gerufen.
 import { PALETTE } from '../../shared/palette.js';
+import { shortestPath } from './solver.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const CELL = 100;
 
 // ---- reine Helfer (getestet in test/tutorial.test.mjs) ----
 
-// Lösungsweg von Paar k, beginnend am Hund
+// Kürzester freier Weg von Paar k, beginnend am Hund; fremde Hunde und Näpfe sind gesperrt (Rückfall: Lösungsweg)
 export function demoPath(puzzle, k) {
+  const [dog, bowl] = puzzle.pairs[k];
+  const own = new Set(puzzle.pairs[k]);
+  const other = new Set(puzzle.pairs.flat().filter((c) => !own.has(c)));
+  const way = shortestPath(puzzle.n, dog, bowl, (c) => !other.has(c));
+  if (way) return way;
   const p = [...puzzle.solution[k]];
-  return p[0] === puzzle.pairs[k][0] ? p : p.reverse();
+  return p[0] === dog ? p : p.reverse();
 }
 
 const adj = (n, a, b) => Math.abs((a % n) - (b % n)) + Math.abs(Math.floor(a / n) - Math.floor(b / n)) === 1;

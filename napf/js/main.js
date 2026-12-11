@@ -102,6 +102,7 @@ function buildGame() {
 // Siegprüfung nach jeder Änderung, auch wenn «Alle Felder füllen» umgestellt wird
 // Nach dem Sieg wird nichts mehr gespeichert: der Save ist schon weitergezählt und ohne laufendes Rätsel
 function onChange() {
+  clearTimeout(hintTimer); // ein wartendes 💡 gilt nicht mehr, sobald der Spieler etwas ändert
   if (solved) {
     if (!game.solved) onUnsolved();
     return;
@@ -172,6 +173,7 @@ function showStart() {
 function startPlaying() {
   playing = true;
   show('game');
+  if (!solved && game.solved) onSolved();
   maybeTutorial();
 }
 
@@ -231,7 +233,9 @@ function setFillAll(value) {
   const first = value && !save.settings.fillDemoSeen;
   save = { ...save, settings: { ...save.settings, fillAll: value, fillDemoSeen: save.settings.fillDemoSeen || first } };
   store(save);
-  game.setFillAll(value);
+  // Nur bei sichtbarem Spiel sofort neu prüfen; auf dem Startbild still umstellen (startPlaying prüft beim Öffnen)
+  if ($('start').hidden) game.setFillAll(value);
+  else { game.fillAll = value; previewGame.fillAll = value; }
   if (first) {
     if ($('start').hidden) { if (!solved) fillDemo(board, game); } else fillDemo(previewBoard, previewGame);
   }

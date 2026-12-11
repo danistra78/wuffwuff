@@ -110,6 +110,28 @@ test('hint: gültiger Umweg ohne Füllregel bleibt Präfix', () => {
   assert.ok(findCompletion(P5, next));
 });
 
+test('hint ohne Füllregel: leeres Brett, gerade Strecke statt Schlange (t-1)', () => {
+  const t1 = JSON.parse(readFileSync(new URL('../puzzles/tutorial.json', import.meta.url)))[0];
+  let paths = emptyPaths(t1);
+  const walked = [];
+  for (let i = 0; i < 3; i++) {
+    const h = hint(t1, paths, false, []);
+    assert.equal(h.type, 'step');
+    assert.equal(h.k, 0);
+    walked.push(h.cell);
+    paths = apply(t1, paths, h);
+  }
+  assert.deepEqual(walked, [1, 2, 3]);
+  assert.deepEqual(paths[0], [0, 1, 2, 3]);
+});
+
+test('hint ohne Füllregel: kürzester Weg nur, wenn das Brett lösbar bleibt', () => {
+  const h = hint(P5, emptyPaths(P5), false, []);
+  assert.equal(h.type, 'step');
+  const next = apply(P5, emptyPaths(P5), h);
+  assert.ok(findCompletion(P5, next));
+});
+
 test('hint: blockierter Stand ohne Füllregel gibt error beim jüngsten Weg', () => {
   const paths = [[10, 5, 0], [12, 11, 6, 7, 2], []];
   // Dog 1 ist eingeschlossen; Kürzen von Weg 0 auf [10] löst es

@@ -6,27 +6,34 @@ import { Game } from '../js/state.js';
 
 const tut = JSON.parse(readFileSync(new URL('../puzzles/tutorial.json', import.meta.url)));
 
-test('demoPath: Lösungsweg von k, beginnt am Hund und endet am Napf', () => {
+test('demoPath: kürzester freier Weg vom Hund zum Napf, Kopie, keine fremden Endpunkte', () => {
+  assert.deepEqual(demoPath(tut[0], 0), [0, 1, 2, 3]);
+  assert.deepEqual(demoPath(tut[0], 1), [8, 9, 10, 11]);
   for (const p of tut) p.pairs.forEach(([dog, bowl], k) => {
     const d = demoPath(p, k);
     assert.equal(d[0], dog);
     assert.equal(d.at(-1), bowl);
-    assert.deepEqual(d, p.solution[k]);
+    assert.ok(d.length <= p.solution[k].length);
+    d.forEach((c, i) => {
+      if (i) assert.equal(Math.abs((c % p.n) - (d[i - 1] % p.n)) + Math.abs(Math.floor(c / p.n) - Math.floor(d[i - 1] / p.n)), 1);
+      const e = p.pairs.findIndex((q) => q.includes(c));
+      assert.ok(e < 0 || e === k);
+    });
   });
-  assert.notEqual(demoPath(tut[0], 0), tut[0].solution[0]); // Kopie
 });
 
 test('cutDemo: zweiter Weg endet auf einem Innenfeld des ersten', () => {
   const c = cutDemo(tut[1]);
-  assert.deepEqual(c.first, [1, 0, 4, 5, 9, 8, 12, 13]);
+  assert.deepEqual(c.first, [1, 5, 9, 13]);
   assert.deepEqual(c.second, [6, 5]);
-  assert.equal(c.cutAt, 3);
-  for (const p of tut) {
+  assert.equal(c.cutAt, 1);
+  assert.equal(cutDemo(tut[0]), null); // gerade Wege kreuzen sich nicht
+  for (const p of tut.slice(1)) {
     const d = cutDemo(p);
-    assert.deepEqual(d.first, p.solution[0]);
+    assert.deepEqual(d.first, demoPath(p, 0));
     assert.equal(d.first[d.cutAt], d.second.at(-1));
     assert.ok(d.cutAt > 0 && d.cutAt < d.first.length - 1);
-    assert.deepEqual(d.second.slice(0, -1), p.solution[1].slice(0, d.second.length - 1));
+    assert.deepEqual(d.second.slice(0, -1), demoPath(p, 1).slice(0, d.second.length - 1));
     // kein früheres Feld von second grenzt an ein Innenfeld
     const adj = (a, b) => Math.abs((a % p.n) - (b % p.n)) + Math.abs(Math.floor(a / p.n) - Math.floor(b / p.n)) === 1;
     const inner = d.first.slice(1, -1);

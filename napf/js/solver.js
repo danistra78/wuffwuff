@@ -1,7 +1,7 @@
 // Löser und 💡 für Napf. Zellindex i = row*n + col.
 // Zwei Werkzeuge: eine Suche mit Knotenbudget (Zählen, Vervollständigen)
 // und ein logischer Löser mit zwei Köpfen pro Paar (Regeln 1–3).
-import { isConnected, isSolved, emptyPaths, ownerOf } from './rules.js';
+import { isConnected, isSolved, emptyPaths, ownerOf, endpointOf } from './rules.js';
 
 const nbCache = new Map();
 function neighbours(n) {
@@ -18,6 +18,21 @@ function neighbours(n) {
     nbCache.set(n, nb);
   }
   return nbCache.get(n);
+}
+
+// Kürzester orthogonaler Weg from → to (BFS); free(c) sagt, ob ein Zwischenfeld oder das Ziel betretbar ist; null = keiner
+export function shortestPath(n, from, to, free) {
+  const nb = neighbours(n), prev = new Map([[from, -1]]), queue = [from];
+  for (let i = 0; i < queue.length; i++) {
+    const x = queue[i];
+    if (x === to) {
+      const out = [];
+      for (let c = to; c >= 0; c = prev.get(c)) out.unshift(c);
+      return out;
+    }
+    for (const d of nb[x]) if (!prev.has(d) && free(d)) { prev.set(d, x); queue.push(d); }
+  }
+  return null;
 }
 
 // ---------- Suche mit einem Kopf pro Paar ----------
@@ -316,13 +331,25 @@ export function hint(puzzle, paths, fillAll, order = [], budget = undefined) {
     }
     return null;
   };
+  // Ohne Füllregel: kürzester freier Weg vom Wegende zum Napf, wenn danach noch alles verbindbar ist
+  const shortStep = (budget) => {
+    for (const k of open) {
+      const [dog, bowl] = puzzle.pairs[k], p = paths[k];
+      const start = p.length ? p[0] : dog, end = p.length ? p.at(-1) : dog, target = start === dog ? bowl : dog;
+      const way = shortestPath(puzzle.n, end, target, (c) => c === target || (ownerOf(paths, c) < 0 && endpointOf(puzzle, c) < 0));
+      if (!way || way.length < 2) continue;
+      const full = paths.map((q, i) => (i === k ? [...(p.length ? p : [dog]), ...way.slice(1)] : q));
+      if (findCompletion(puzzle, full, budget)) return { type: 'step', k, from: end, cell: way[1] };
+    }
+    return null;
+  };
   const error = (k, keep) => ({ type: 'error', k, keep });
   if (fillAll) {
     if (dev.length) return error(dev[0], commonPrefix(puzzle.solution[dev[0]], paths[dev[0]]));
     const s = nextLogicStep(puzzle, paths);
     return s ? { type: 'step', ...s } : fromSolution();
   }
-  if (!dev.length) return fromSolution();
+  if (!dev.length) return shortStep(budget) || fromSolution();
   const found = findCompletion(puzzle, paths, budget);
   if (found) {
     const k = open[0];
