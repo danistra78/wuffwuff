@@ -1,5 +1,5 @@
 // Spielzustand von Napf: Wege, ↩️/↪️, Sieg, 💡-Reihenfolge. Die Regeln liegen in rules.js.
-import { startAt, extend, emptyPaths, isConnected, isSolved } from './rules.js';
+import { startAt, extend, emptyPaths, isSolved } from './rules.js';
 
 const same = (a, b) => a.length === b.length && a.every((p, k) => p.length === b[k].length && p.every((c, i) => c === b[k][i]));
 
@@ -14,28 +14,18 @@ export class Game {
     this.k = -1; // Paar des laufenden Strokes
     this.before = null; // Wege vor dem Stroke
     this.changeSubs = new Set();
-    this.connectSubs = new Set();
-    this.connected = this.connectedSet();
   }
 
   get solved() { return isSolved(this.puzzle, this.paths, this.fillAll); }
 
-  connectedSet() {
-    return new Set([...this.puzzle.pairs.keys()].filter((k) => isConnected(this.puzzle, this.paths[k], k)));
-  }
-
-  // Einzige Stelle, die Wege ändert: Reihenfolge, Verbindungs-Meldung, Änderungs-Meldung
+  // Einzige Stelle, die Wege ändert: Reihenfolge, Änderungs-Meldung
   set(next) {
     if (next === this.paths) return;
     const prev = this.paths;
     const changed = next.map((_, k) => k).filter((k) => !same([prev[k]], [next[k]]));
     this.order = [...changed.reverse(), ...this.order.filter((k) => !changed.includes(k))];
     this.paths = next;
-    const now = this.connectedSet();
-    const fresh = [...now].filter((k) => !this.connected.has(k));
-    this.connected = now;
     this.changeSubs.forEach((f) => f());
-    fresh.forEach((k) => this.connectSubs.forEach((f) => f(k)));
   }
 
   beginStroke(cell) {
@@ -104,7 +94,6 @@ export class Game {
 
   onChange(fn) { this.changeSubs.add(fn); return () => this.changeSubs.delete(fn); }
 
-  onConnect(fn) { this.connectSubs.add(fn); return () => this.connectSubs.delete(fn); }
 
   toJSON() { return { puzzle: this.puzzle, paths: this.paths }; }
 }

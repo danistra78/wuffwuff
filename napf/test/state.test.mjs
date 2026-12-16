@@ -72,18 +72,6 @@ test('Review 4: setFillAll prüft Sieg neu', () => {
   assert.equal(g.solved, true);
 });
 
-test('onConnect: Stroke, Hint, Redo; nicht beim Lösen eines Weges', () => {
-  const g = new Game(P4);
-  const got = [];
-  g.onConnect((k) => got.push(k));
-  stroke(g, [14, 15, 11, 10]);
-  assert.deepEqual(got, [0]);
-  g.undo(); g.redo();
-  assert.deepEqual(got, [0, 0]);
-  g.apply(g.paths); // nichts
-  assert.deepEqual(got, [0, 0]);
-});
-
 test('order: jüngstes Paar zuerst, alle Paare einmal', () => {
   const g = new Game(P4);
   assert.deepEqual(g.order, [0, 1]);
