@@ -131,3 +131,14 @@ export function generate(n, pairCount, rand) {
   if (countCompletions(puzzle) !== 1 || !solveLogic(puzzle).solved) return null;
   return puzzle;
 }
+
+// Schwierigkeit für die Reihenfolge im Vorrat: zuerst der längste Umweg eines Wegs (Wege, die weit
+// aussen herum müssen, sind für Menschen am schwersten), dann Probe-Schritte des Lösers, dann alle Umwege zusammen
+export function difficulty(puzzle) {
+  const { n } = puzzle;
+  const detours = puzzle.solution.map((s) => {
+    const a = s[0], b = s[s.length - 1];
+    return s.length - 1 - (Math.abs((a % n) - (b % n)) + Math.abs(Math.floor(a / n) - Math.floor(b / n)));
+  });
+  return Math.max(...detours) * 10000 + solveLogic(puzzle).trials * 100 + detours.reduce((x, y) => x + y, 0);
+}
