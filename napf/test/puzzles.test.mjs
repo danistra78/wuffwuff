@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { canonical, selfTouches } from '../js/generator.js';
+import { canonical, selfTouches, difficulty } from '../js/generator.js';
 import { adjacent } from '../js/rules.js';
 import { countCompletions, solveLogic } from '../js/solver.js';
 
@@ -19,7 +19,7 @@ for (const [file, [n, pairs, min]] of Object.entries(files)) {
     const list = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
     assert.ok(list.length >= min);
     const canon = new Set(), ids = new Set();
-    let trials = -1;
+    let prev = -1;
     list.forEach((p) => {
       assert.equal(p.n, n);
       assert.equal(p.pairs.length, pairs, p.id);
@@ -37,8 +37,10 @@ for (const [file, [n, pairs, min]] of Object.entries(files)) {
       assert.equal(r.solved, true, p.id);
       if (file !== 'tutorial.json') {
         assert.equal(selfTouches(p), 0, p.id);
-        assert.ok(r.trials >= trials, `nach trials sortiert: ${p.id}`);
-        trials = r.trials;
+        // gleichmässig ansteigend: nach Schwierigkeit sortiert (Daniel 2026-12-11)
+        const d = difficulty(p);
+        assert.ok(d >= prev, `nach Schwierigkeit sortiert: ${p.id}`);
+        prev = d;
       }
       canon.add(canonical(p));
     });
