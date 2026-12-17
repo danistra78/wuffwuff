@@ -106,7 +106,8 @@ a { color: inherit; }
 .footer { padding-top: 56px; overflow: hidden; background: #3b3366; color: #f2efff; font-size: 15px; }
 .footer .wrap { display: grid; gap: 20px; }
 .legal { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-.legal a { color: #ffeea1; }
+.legal a, .more a { color: #ffeea1; }
+.more { font-size: var(--t-body); }
 .footer-name {
   margin-top: 32px; margin-bottom: -.22em; text-align: center; white-space: nowrap;
   font-size: clamp(64px, 19vw, 260px); font-weight: 700; line-height: 1; color: #574c8f;
