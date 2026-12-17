@@ -39,7 +39,7 @@ function maybeTutorial() {
   endTutorial();
   if (playing && !solved && CURVE[save.section].tutorial && save.index < 3) {
     // onStart (jede Änderung am Spiel, auch ↩️/🧹): Spieler hat begonnen, die Übung hat sich selbst beendet
-    stopTutorial = startTutorial(board, game, save.index, { bark: () => bark('happy'), onStart: () => { stopTutorial = null; } });
+    stopTutorial = startTutorial(board, game, save.index, { onStart: () => { stopTutorial = null; } });
   }
 }
 
@@ -91,7 +91,6 @@ function buildGame() {
   $('next').hidden = true;
   $('board').classList.remove('locked');
   game.onChange(onChange);
-  game.onConnect(() => { if (!game.solved) bark('happy'); });
   renderDots();
   persist();
   // Schon gelöst gespeichert (z.B. Schalter geändert): sofort als gelöst behandeln, nie hängen bleiben

@@ -40,7 +40,7 @@ export function fillDemo(board, game) {
   board.flash([...Array(game.puzzle.n ** 2).keys()].filter((i) => !used.has(i)));
 }
 
-// opts.bark: Hund bellt; opts.onStart: Spieler hat begonnen; opts.reduced: Bewegung kürzen (Standard: Systemeinstellung)
+// opts.onStart: Spieler hat begonnen; opts.reduced: Bewegung kürzen (Standard: Systemeinstellung)
 export function startTutorial(board, game, step, opts = {}) {
   const { overlay } = board;
   const doc = overlay.ownerDocument;
@@ -93,7 +93,7 @@ export function startTutorial(board, game, step, opts = {}) {
       else path.setAttribute('d', d(cells.slice(0, j + 1)));
       placeHand(cells[j], false);
     }));
-    at(t0 + dur + 50, () => done(path));
+    if (done) at(t0 + dur + 50, () => done(path));
     return t0 + dur + 50;
   }
 
@@ -102,7 +102,7 @@ export function startTutorial(board, game, step, opts = {}) {
   function intro() {
     const dog = puzzle.pairs[0][0];
     if (step === 0) {
-      const end = drawPath(0, demoPath(puzzle, 0), 400, 1500, () => opts.bark?.());
+      const end = drawPath(0, demoPath(puzzle, 0), 400, 1500);
       at(end + 700, () => { cleanGhosts(); placeHand(dog, true); });
     } else if (step === 1) {
       const cut = cutDemo(puzzle);

@@ -64,34 +64,30 @@ function setup(step) {
   const board = { overlay, flash: () => {} };
   const puzzle = tut[step];
   const game = new Game(puzzle);
-  const barks = [];
-  return { overlay, board, game, barks, opts: { bark: () => barks.push(1), reduced: false } };
+  return { overlay, board, game, opts: { reduced: false } };
 }
 
-test('startTutorial Rätsel 1: Geister ändern game.paths nie, Hund bellt, stop() räumt auf', () => {
-  const { overlay, board, game, barks, opts } = setup(0);
+test('startTutorial Rätsel 1: Geister ändern game.paths nie, kein Bellen, stop() räumt auf', () => {
+  const { overlay, board, game, opts } = setup(0);
   const before = JSON.stringify(game.paths);
   const t = startTutorial(board, game, 0, opts);
   assert.ok(overlay.children.length > 0);
   mock.timers.tick(1000);
   assert.equal(JSON.stringify(game.paths), before);
   mock.timers.tick(2000);
-  assert.equal(barks.length, 1);
   assert.equal(JSON.stringify(game.paths), before);
   t.stop();
   assert.equal(overlay.children.length, 0);
   mock.timers.tick(10000);
-  assert.equal(barks.length, 1);
   mock.timers.reset();
 });
 
 test('stop() mittendrin bricht Timer ab', () => {
-  const { overlay, board, game, barks, opts } = setup(0);
+  const { overlay, board, game, opts } = setup(0);
   const t = startTutorial(board, game, 0, opts);
   mock.timers.tick(300);
   t.stop();
   mock.timers.tick(10000);
-  assert.equal(barks.length, 0);
   assert.equal(overlay.children.length, 0);
   mock.timers.reset();
 });
@@ -108,10 +104,9 @@ test('erster Strich des Spielers beendet die Übung und ruft onStart', () => {
 });
 
 test('Rätsel 2: Schnitt zeigt gekürzten ersten Weg, ohne Ton, game.paths unverändert', () => {
-  const { overlay, board, game, barks, opts } = setup(1);
+  const { overlay, board, game, opts } = setup(1);
   const t = startTutorial(board, game, 1, opts);
   mock.timers.tick(20000);
-  assert.equal(barks.length, 0);
   assert.deepEqual(game.paths, [[], []]);
   t.stop();
   assert.equal(overlay.children.length, 0);
