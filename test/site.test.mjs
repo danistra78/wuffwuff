@@ -55,6 +55,7 @@ test('keine fremden Server', () => {
       const url = m[0];
       if (url.startsWith('http://www.w3.org/')) continue;
       if (url.startsWith('https://github.com/danistra78/wuffwuff')) continue;
+      if (f.path === 'index.html' && ['https://spinnengarten.ch/', 'https://puzzlezeit.ch/'].includes(url)) continue; // Schwester-Spiele, nur Links
       if (url.startsWith('https://wuffwuff.online/')) {
         const line = f.text.slice(f.text.lastIndexOf('\n', m.index) + 1, m.index);
         if (/<meta property="og:[a-z:]+" content="$|<link rel="canonical" href="$/.test(line)) continue;
