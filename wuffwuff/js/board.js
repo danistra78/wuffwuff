@@ -27,7 +27,7 @@ export function createBoard(svgEl, game, opts = {}) {
   const size = n * CELL;
   const regions = regionMap(puzzle);
   const colors = assignColors(puzzle);
-  const big = n >= 9; // grosse Gitter: gröbere, kräftigere Muster und Pfoten
+  const big = n >= 9; // grosse Gitter: gröbere, kräftigere Muster und Pfoten, grösserer Doggy mit hellem Kreis
   const uid = `b${Math.random().toString(36).slice(2, 7)}`;
 
   svgEl.replaceChildren();
@@ -61,12 +61,13 @@ export function createBoard(svgEl, game, opts = {}) {
   });
 
   const symbols = el('g', { 'text-anchor': 'middle', 'pointer-events': 'none' }, svgEl);
-  const groups = [], texts = [], badges = [];
+  const groups = [], texts = [], badges = [], halos = [];
   for (let i = 0; i < n * n; i++) {
     const cx = (i % n) * CELL + CELL / 2, cy = Math.floor(i / n) * CELL + CELL / 2;
     const g = el('g', { class: 'cell' }, symbols);
     g.style.transformOrigin = `${cx}px ${cy}px`;
     el('circle', { class: 'ring', cx, cy, r: CELL * 0.4, fill: 'none', stroke: LINE, 'stroke-width': 5, opacity: 0 }, g);
+    halos.push(el('circle', { cx, cy, r: CELL * 0.4, fill: '#fff', 'fill-opacity': 0.7, display: 'none' }, g));
     const t = el('text', { x: cx, y: cy, dy: '0.35em', 'font-size': CELL * 0.56 }, g);
     const b = el('text', { x: cx + CELL * 0.27, y: cy - CELL * 0.2, dy: '0.35em', 'font-size': CELL * 0.3, display: 'none' }, g);
     b.textContent = '⚠️';
@@ -92,7 +93,8 @@ export function createBoard(svgEl, game, opts = {}) {
       const [ch, op] = SYMBOL[v];
       texts[i].textContent = ch;
       texts[i].setAttribute('opacity', op);
-      texts[i].setAttribute('font-size', v === 'dog' ? CELL * 0.62 : CELL * (big ? 0.56 : 0.46));
+      halos[i].setAttribute('display', big && v === 'dog' ? 'inline' : 'none');
+      texts[i].setAttribute('font-size', v === 'dog' ? CELL * (big ? 0.74 : 0.62) : CELL * (big ? 0.56 : 0.46));
       groups[i].classList.toggle('dog', v === 'dog');
       badges[i].setAttribute('display', v === 'dog' && bad.has(i) ? 'inline' : 'none');
     }
