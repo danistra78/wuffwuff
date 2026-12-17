@@ -1,2 +1,2 @@
-export const APP_VERSION = 9;
-export const INHALT = '740d5a7fb133';
+export const APP_VERSION = 10;
+export const INHALT = 'bd3d7d522cf3';

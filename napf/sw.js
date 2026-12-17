@@ -1,5 +1,5 @@
 const APP = 'napf';
-const CACHE = 'napf-v9';
+const CACHE = 'napf-v10';
 const FILES = [
   './',
   './index.html',
