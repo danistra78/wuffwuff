@@ -1,5 +1,5 @@
 const APP = 'wuffwuff';
-const CACHE = 'wuffwuff-v47';
+const CACHE = 'wuffwuff-v49';
 const FILES = [
   './',
   './index.html',
